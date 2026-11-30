@@ -248,7 +248,7 @@ get_acoustic_detections_page <- function(
   query <- glue::glue_sql(
     "SELECT",
     ifelse(count, " COUNT(*)", " *"),
-    " FROM digital_twin.{db_fn_to_use}({DBI::SQL(sql_fn_args)})",
+    " FROM digital_twin.{DBI::SQL(db_fn_to_use)}({DBI::SQL(sql_fn_args)})",
     .con = connection
   )
 
