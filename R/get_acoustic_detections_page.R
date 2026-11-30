@@ -221,31 +221,33 @@ get_acoustic_detections_page <- function(
   if (!is.null(animal_project_code) || !is.null(scientific_name)) {
     # If either animal_project_code or scientific_name are provided, use the
     # animal view
-    view_to_query <- "acoustic.detections_animal"
+    db_fn_to_use <- "get_detections_animal"
   } else {
-    view_to_query <- "acoustic.detections_network"
+    db_fn_to_use <- "get_detections_network"
   }
 
   ## Build query -----
+  # Build query
+  sql_fn_args <- format_sql_args(
+    next_id_pk = next_id_pk,
+    limit_query = page_size,
+    start_date = start_date,
+    end_date = end_date,
+    tag_serial_number = tag_serial_number,
+    acoustic_tag_id = acoustic_tag_id,
+    animal_project_code = animal_project_code,
+    scientific_name = scientific_name,
+    acoustic_project_code = acoustic_project_code,
+    deployment_id = deployment_id,
+    receiver_id = receiver_id,
+    station_name = station_name,
+    credentials = credentials
+  )
+
   query <- glue::glue_sql(
     "SELECT",
     ifelse(count, " COUNT(*)", " *"),
-    " FROM ", view_to_query, " AS det",
-    "
-    WHERE
-      {start_date_query}
-      AND {end_date_query}
-      AND {tag_serial_number_query}
-      AND {acoustic_tag_id_query}
-      AND {animal_project_code_query}
-      AND {scientific_name_query}
-      AND {acoustic_project_code_query}
-      AND {deployment_id_query}
-      AND {receiver_id_query}
-      AND {station_name_query}
-      AND det.detection_id_pk > {next_id_pk}
-    {limit_query}
-    ",
+    "FROM digital_twin.{db_fn_to_use}({DBI::SQL(sql_fn_args)})",
     .con = connection
   )
 
