@@ -10,8 +10,8 @@
 #' @param include_otn Logical vector to filter on whether projects are included
 #'   in OTN. Defaults to `NULL` (no filter).
 #'
-#' @returns A tibble with project data, sorted by `project_code`.
-#'
+#' @return A tibble with project data, sorted by `project_code`.
+#' @family helper functions
 #' @examples
 #' sql_get_projects(acoustic_project_code = "demer")
 #' sql_get_projects(acoustic_project_code = "Winde_Tjeukemeer", moratorium = TRUE)
@@ -120,9 +120,8 @@ sql_get_projects <- function(
 #' @param ...
 #' @param credentials
 #'
-#' @returns
-#' @export
-#'
+#' @return
+#' @family helper functions
 #' @examples
 #' format_sql_args(
 #'   fn = "get_deployments",
