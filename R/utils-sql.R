@@ -182,11 +182,24 @@ format_sql_args <- function(
   ) |>
     dplyr::mutate(
       value = unname(args[.data$argument]),
-      pg_value = purrr::map2_chr(
-        .data$value,
-        .data$argument_type,
-        \(val, type) {
-          if (stringr::str_ends(type, stringr::fixed("[]"))) {
+      pg_value = purrr::pmap_chr(
+        list(.data$value, .data$argument_type, .data$argument_default),
+        \(val, type, default) {
+          type_is_array <- stringr::str_ends(type, stringr::fixed("[]"))
+          # Also return FALSE when default is NA.
+          default_is_array <- isTRUE(
+            stringr::str_ends(default, stringr::fixed("[]"))
+          )
+          if (type_is_array || default_is_array) {
+            if (!type_is_array) {
+              type_suffix <- stringr::str_extract(default, "^.*?\\[\\]")
+              if (is.na(type_suffix)) {
+                cli::cli_abort(
+                  "Cannot determine the array type from default: {default}."
+                )
+              }
+              type <- paste(type, type_suffix)
+            }
             # Casting ::{DBI::SQL(type)} also prevents errors on empty arrays
             glue::glue_sql("ARRAY[{val*}]::{DBI::SQL(type)}", .con = connection)
           } else if (type == "boolean") {
