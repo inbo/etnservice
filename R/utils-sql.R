@@ -166,7 +166,7 @@ format_sql_args <- function(
   )
 
   # Check if requested function is a database function
-  if (!any(fn %in% db_function_args()$fn_name)) {
+  if (!any(fn %in% db_function_args(credentials = credentials)$fn_name)) {
     cli::cli_abort("{fn} is not a recognized {.pkg etnservice} function.")
   }
   args <- rlang::list2(...) |>
@@ -176,7 +176,7 @@ format_sql_args <- function(
     purrr::discard(is.null)
 
   fn_args <- dplyr::filter(
-    db_function_args(),
+    db_function_args(credentials = credentials),
     .data$fn_name == fn,
     .data$argument %in% names(args)
   ) |>
