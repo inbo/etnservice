@@ -141,7 +141,8 @@ get_acoustic_deployments <- function(
     station_names = station_name,
     # This function returns acoustic deployments only, value from docs via
     # db_function_args()
-    deployment_type = "acoustic_telemetry"
+    deployment_type = "acoustic_telemetry",
+    credentials = credentials
   )
 
   query <- glue::glue_sql(
