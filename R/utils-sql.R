@@ -114,21 +114,36 @@ sql_get_projects <- function(
   projects
 }
 
-#' Title
+#' Format arguments for a digital twin SQL function
 #'
-#' @param fn
-#' @param ...
-#' @param credentials
+#' Formats named arguments using the PostgreSQL argument names and types
+#' declared for a etn database function. Values are safely quoted or cast for
+#' use in a SQL function call. Arguments set to `NULL` are omitted.
 #'
-#' @return
+#' @param fn Character. Name of the database function whose arguments are being
+#'   formatted.
+#' @param ... Named arguments to pass to the database function. Only arguments
+#'   defined for `fn` are included.
+#' @param credentials A list with the username and password to connect to the
+#'   ETN database. Defaults to the `ETN_USER` and `ETN_PWD` environment
+#'   variables.
+#'
+#' @return A SQL fragment containing the named arguments in PostgreSQL notation,
+#'   suitable for use inside a function call.
 #' @family helper functions
 #' @examples
+#' \dontrun{
 #' format_sql_args(
 #'   fn = "get_deployments",
 #'   deployment_ids = c(74408, 74686, 78130),
 #'   acoustic_project_codes = c("Inforbiomares", "PTN_PROTECT2012"),
-#'   deployment_type = "acoustic_telemetry"
+#'   deployment_type = "acoustic_telemetry",
+#'   credentials = list(
+#'     username = Sys.getenv("ETN_USER"),
+#'     password = Sys.getenv("ETN_PWD")
 #'   )
+#' )
+#' }
 format_sql_args <- function(
   fn,
   ...,
