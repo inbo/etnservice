@@ -229,6 +229,7 @@ get_acoustic_detections_page <- function(
   ## Build query -----
   # Build query
   sql_fn_args <- format_sql_args(
+    fn = db_fn_to_use,
     next_id_pk = next_id_pk,
     limit_query = page_size,
     start_date = start_date,
