@@ -36,24 +36,26 @@
 #'   smaller. Including a column with the primary key of the next detection.
 #'
 #' @export
-get_acoustic_detections_page <- function(credentials = list(
-                                           username = Sys.getenv("ETN_USER"),
-                                           password = Sys.getenv("ETN_PWD")
-                                         ),
-                                         next_id_pk = 0,
-                                         page_size = 100000,
-                                         start_date = NULL,
-                                         end_date = NULL,
-                                         tag_serial_number = NULL,
-                                         acoustic_tag_id = NULL,
-                                         animal_project_code = NULL,
-                                         scientific_name = NULL,
-                                         acoustic_project_code = NULL,
-                                         deployment_id = NULL,
-                                         receiver_id = NULL,
-                                         station_name = NULL,
-                                         count = FALSE,
-                                         ...) {
+get_acoustic_detections_page <- function(
+  credentials = list(
+    username = Sys.getenv("ETN_USER"),
+    password = Sys.getenv("ETN_PWD")
+  ),
+  next_id_pk = 0,
+  page_size = 100000,
+  start_date = NULL,
+  end_date = NULL,
+  tag_serial_number = NULL,
+  acoustic_tag_id = NULL,
+  animal_project_code = NULL,
+  scientific_name = NULL,
+  acoustic_project_code = NULL,
+  deployment_id = NULL,
+  receiver_id = NULL,
+  station_name = NULL,
+  count = FALSE,
+  ...
+) {
   # Check if credentials object has right shape
   check_credentials(credentials)
 
@@ -72,27 +74,25 @@ get_acoustic_detections_page <- function(credentials = list(
 
   # Argument checks and conversion to query elements -----
   # Check start_date
-  if (is.null(start_date)) {
-    start_date_query <- "True"
-  } else {
+  if (!is.null(start_date)) {
     start_date <- check_date_time(start_date, "start_date")
-    start_date_query <- glue::glue_sql("det.datetime >= {start_date}",
-                                       .con = connection)
+    start_date_query <- glue::glue_sql(
+      "det.datetime >= {start_date}",
+      .con = connection
+    )
   }
 
   # Check end_date
-  if (is.null(end_date)) {
-    end_date_query <- "True"
-  } else {
+  if (!is.null(end_date)) {
     end_date <- check_date_time(end_date, "end_date")
-    end_date_query <- glue::glue_sql("det.datetime < {end_date}",
-                                     .con = connection)
+    end_date_query <- glue::glue_sql(
+      "det.datetime < {end_date}",
+      .con = connection
+    )
   }
 
   # Check tag_serial_number
-  if (is.null(tag_serial_number)) {
-    tag_serial_number_query <- "True"
-  } else {
+  if (!is.null(tag_serial_number)) {
     tag_serial_number <- check_value(
       as.character(tag_serial_number), # Cast to character
       list_tag_serial_numbers(credentials),
@@ -105,9 +105,7 @@ get_acoustic_detections_page <- function(credentials = list(
   }
 
   # Check acoustic_tag_id
-  if (is.null(acoustic_tag_id)) {
-    acoustic_tag_id_query <- "True"
-  } else {
+  if (!is.null(acoustic_tag_id)) {
     acoustic_tag_id <- check_value(
       acoustic_tag_id,
       list_acoustic_tag_ids(credentials),
@@ -120,9 +118,7 @@ get_acoustic_detections_page <- function(credentials = list(
   }
 
   # Check animal_project_code
-  if (is.null(animal_project_code)) {
-    animal_project_code_query <- "True"
-  } else {
+  if (!is.null(animal_project_code)) {
     animal_project_code <- check_value(
       animal_project_code,
       list_animal_project_codes(credentials),
@@ -136,9 +132,7 @@ get_acoustic_detections_page <- function(credentials = list(
   }
 
   # Check scientific_name
-  if (is.null(scientific_name)) {
-    scientific_name_query <- "True"
-  } else {
+  if (!is.null(scientific_name)) {
     scientific_name <- check_value(
       scientific_name,
       list_scientific_names(credentials),
@@ -151,9 +145,7 @@ get_acoustic_detections_page <- function(credentials = list(
   }
 
   # Check acoustic_project_code
-  if (is.null(acoustic_project_code)) {
-    acoustic_project_code_query <- "True"
-  } else {
+  if (!is.null(acoustic_project_code)) {
     acoustic_project_code <- check_value(
       acoustic_project_code,
       list_acoustic_project_codes(credentials),
@@ -167,9 +159,7 @@ get_acoustic_detections_page <- function(credentials = list(
   }
 
   # Check deployment id
-  if (is.null(deployment_id)) {
-    deployment_id_query <- "True"
-  } else {
+  if (!is.null(deployment_id)) {
     deployment_id <- check_value(
       deployment_id,
       list_deployment_ids(credentials),
@@ -182,9 +172,7 @@ get_acoustic_detections_page <- function(credentials = list(
   }
 
   # Check receiver_id
-  if (is.null(receiver_id)) {
-    receiver_id_query <- "True"
-  } else {
+  if (!is.null(receiver_id)) {
     receiver_id <- check_value(
       receiver_id,
       list_receiver_ids(credentials),
@@ -197,9 +185,7 @@ get_acoustic_detections_page <- function(credentials = list(
   }
 
   # Check station_name
-  if (is.null(station_name)) {
-    station_name_query <- "True"
-  } else {
+  if (!is.null(station_name)) {
     station_name <- check_value(
       station_name,
       list_station_names(credentials),
@@ -217,9 +203,11 @@ get_acoustic_detections_page <- function(credentials = list(
   if (count) {
     limit_query <- glue::glue_sql("LIMIT ALL", .con = connection)
   } else {
-    limit_query <- glue::glue_sql("LIMIT ",
-                                  format(page_size, scientific = FALSE),
-                                  .con = connection)
+    limit_query <- glue::glue_sql(
+      "LIMIT ",
+      format(page_size, scientific = FALSE),
+      .con = connection
+    )
   }
 
   # Query creation and execution -----
