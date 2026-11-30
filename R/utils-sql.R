@@ -189,8 +189,7 @@ format_sql_args <- function(
   glue::glue(
     "p_{argument} => {pg_value}",
     argument = fn_args$argument,
-    pg_value = fn_args$pg_value,
-    pg_class = fn_args$argument_type
+    pg_value = fn_args$pg_value
   ) |>
     glue::glue_sql_collapse(sep = ", ")
 }
