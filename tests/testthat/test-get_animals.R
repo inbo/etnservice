@@ -9,8 +9,12 @@ test_that("get_animals() returns error for incorrect connection", {
     "The credentials need to contain a 'username' field."
   )
   expect_error(
-    get_animals(credentials = list(username = "not a username",
-                                   password = "the wrong pwd")),
+    get_animals(
+      credentials = list(
+        username = "not a username",
+        password = "the wrong pwd"
+      )
+    ),
     "Failed to connect to the database."
   )
 })
@@ -94,7 +98,12 @@ test_that("get_animals() returns the expected columns", {
     "pre_surgery_holding_period",
     "post_surgery_holding_period",
     "holding_temperature",
-    "comments"
+    "comments",
+    "recapture_date",
+    "recapture_location",
+    "recapture_longitude",
+    "recapture_latitude",
+    "recapture_description"
   )
   expect_equal(names(df), expected_col_names)
 })
@@ -127,11 +136,17 @@ test_that("get_animals() allows selecting on animal_id", {
 test_that("get_animals() allows selecting on animal_project_code", {
   # Errors
   expect_error(get_animals(credentials, animal_project_code = "not_a_project"))
-  expect_error(get_animals(credentials, animal_project_code = c("2014_demer", "not_a_project")))
+  expect_error(get_animals(
+    credentials,
+    animal_project_code = c("2014_demer", "not_a_project")
+  ))
 
   # Select single value
   single_select <- "2014_demer"
-  single_select_df <- get_animals(credentials, animal_project_code = single_select)
+  single_select_df <- get_animals(
+    credentials,
+    animal_project_code = single_select
+  )
   expect_equal(
     single_select_df |> distinct(animal_project_code) |> pull(),
     c(single_select)
@@ -146,7 +161,10 @@ test_that("get_animals() allows selecting on animal_project_code", {
 
   # Select multiple values
   multi_select <- c("2014_demer", "2015_dijle")
-  multi_select_df <- get_animals(credentials, animal_project_code = multi_select)
+  multi_select_df <- get_animals(
+    credentials,
+    animal_project_code = multi_select
+  )
   expect_equal(
     multi_select_df |> distinct(animal_project_code) |> pull() |> sort(),
     c(multi_select)
@@ -161,7 +179,10 @@ test_that("get_animals() allows selecting on tag_serial_number", {
 
   # Select single value
   single_select <- "1187450" # From 2014_demer
-  single_select_df <- get_animals(credentials, tag_serial_number = single_select)
+  single_select_df <- get_animals(
+    credentials,
+    tag_serial_number = single_select
+  )
   expect_equal(
     single_select_df |> distinct(tag_serial_number) |> pull(),
     c(single_select)
@@ -183,7 +204,10 @@ test_that("get_animals() allows selecting on scientific_name", {
   # Errors
   expect_error(get_animals(credentials, scientific_name = "not_a_sciname"))
   expect_error(get_animals(credentials, scientific_name = "rutilus rutilus")) # Case sensitive
-  expect_error(get_animals(credentials, scientific_name = c("Rutilus rutilus", "not_a_sciname")))
+  expect_error(get_animals(
+    credentials,
+    scientific_name = c("Rutilus rutilus", "not_a_sciname")
+  ))
 
   # Select single value
   single_select <- "Rutilus rutilus"
