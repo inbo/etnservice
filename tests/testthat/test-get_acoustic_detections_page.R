@@ -35,9 +35,10 @@ test_that("get_acoustic_detections_page() returns a tibble", {
 })
 
 test_that("get_acoustic_detections_page() can return a count", {
+  test_animal_project <- "2004_Gudena"
   df <-
     get_acoustic_detections_page(
-      animal_project_code = "2004_Gudena",
+      animal_project_code = test_animal_project,
       count = TRUE
     )
   expect_s3_class(df, "data.frame")
@@ -45,7 +46,9 @@ test_that("get_acoustic_detections_page() can return a count", {
   expect_named(df, "count")
   expect_identical(
     as.integer(df$count),
-    nrow(get_acoustic_detections_page(animal_project_code = "2021_Gudena"))
+    nrow(get_acoustic_detections_page(
+      animal_project_code = test_animal_project
+    ))
   )
 })
 
