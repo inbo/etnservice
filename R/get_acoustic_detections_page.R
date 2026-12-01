@@ -200,6 +200,11 @@ get_acoustic_detections_page <- function(
   # Check limit: page_size
   assertthat::assert_that(assertthat::is.count(page_size))
   assertthat::assert_that(assertthat::is.flag(count))
+  ## When counting, we need to start from the first record, or the count will
+  ## not be accurate.
+  if (count) {
+    rlang::is_missing(next_id_pk)
+  }
 
   # Query creation and execution -----
   # Build the query to fetch the next page
