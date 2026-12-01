@@ -315,22 +315,24 @@ db_function_args <- function(
     dplyr::distinct()
 }
 
-#' Print the definition of a digital twin SQL function
+#' Get the definition of a digital twin SQL function
 #'
 #' Looks up the `CREATE FUNCTION` statement of a function in the
-#' `digital_twin` schema of the ETN database and prints it to the console.
+#' `digital_twin` schema of the ETN database and shows it as a message.
 #' Useful for inspecting the arguments, filters and query logic of the database
 #' functions called by etnservice.
 #'
-#' @param fn Character. Name of the database function to show the definition
-#'   of. Must be one of the functions returned by `digital_twin.get_functions()`.
+#' @param fn Character. Name of a single database function to show the
+#'   definition of. Must be one of the functions returned by
+#'   `digital_twin.get_functions()`.
 #' @param credentials A list with the username and password to connect to the
 #'   ETN database. Defaults to the `ETN_USER` and `ETN_PWD` environment
 #'   variables.
 #'
-#' @return `NULL`, invisibly. Called for its side effect of printing the
-#'   function definition. If the function is overloaded, all definitions are
-#'   printed.
+#' @return A character vector with the function definition, invisibly. If the
+#'   function is overloaded, it contains one definition per overload and a
+#'   warning is raised. The definitions are also shown as a message, labelled
+#'   with their arguments, which can be silenced with [suppressMessages()].
 #' @family helper functions
 #' @examples
 #' \dontrun{
@@ -372,7 +374,10 @@ db_fn_definition <- function(
     connection,
     glue::glue_sql(
       "
-  SELECT p.proname, pg_get_functiondef(p.oid) AS definition
+  SELECT
+    p.proname,
+    pg_get_function_identity_arguments(p.oid) AS arguments,
+    pg_get_functiondef(p.oid) AS definition
   FROM pg_proc AS p
   JOIN pg_namespace AS n ON n.oid = p.pronamespace
   WHERE n.nspname = 'digital_twin'
@@ -383,6 +388,21 @@ db_fn_definition <- function(
   )
   DBI::dbDisconnect(connection)
 
-  message(paste(defs$definition, collapse = "\n\n"))
+  if (nrow(defs) > 1) {
+    warning(
+      glue::glue(
+        "Database function {fn} is overloaded: {nrow(defs)} versions exist ",
+        "with different arguments."
+      ),
+      call. = FALSE
+    )
+  }
+
+  message(
+    paste(
+      glue::glue("-- {defs$proname}({defs$arguments})\n{defs$definition}"),
+      collapse = "\n\n"
+    )
+  )
   invisible(defs$definition)
 }
