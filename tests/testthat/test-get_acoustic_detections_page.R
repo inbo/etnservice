@@ -79,7 +79,13 @@ test_that("get_acoustic_detections_page() starts query at next_id_pk", {
 
 test_that("get_acoustic_detections_page() allows setting of page_size", {
   # Length of returned df should correspond with page size
-  expect_identical(nrow(get_acoustic_detections_page(page_size = 5)), 5L)
+  expect_identical(
+    nrow(get_acoustic_detections_page(
+      page_size = 5,
+      animal_project_code = "2004_Gudena"
+    )),
+    5L
+  )
   # page_size should be a positive integer
   expect_error(
     get_acoustic_detections_page(page_size = NULL),
