@@ -296,3 +296,43 @@ db_function_args <- function(
     tidyr::unnest_wider(arg_values) |>
     dplyr::distinct()
 }
+
+get_fn_definition <- function(
+  fn,
+  credentials = list(
+    username = Sys.getenv("ETN_USER"),
+    password = Sys.getenv("ETN_PWD")
+  )
+) {
+  # Check if credentials object has right shape
+  check_credentials(credentials)
+
+  # Create connection object
+  connection <- connect_to_etn(credentials$username, credentials$password)
+
+  # Ensure the connection is closed when the function exits, even when it fails.
+  withr::defer(
+    if (DBI::dbIsValid(connection)) {
+      DBI::dbDisconnect(connection)
+    }
+  )
+
+  # Check that the queried function exists.
+  rlang::arg_match0(fn, values = unique(db_function_args()$fn_name))
+
+  defs <- DBI::dbGetQuery(
+    connection,
+    glue::glue_sql(
+      "
+  SELECT p.proname, pg_get_functiondef(p.oid) AS definition
+  FROM pg_proc AS p
+  JOIN pg_namespace AS n ON n.oid = p.pronamespace
+  WHERE n.nspname = 'digital_twin'
+    AND p.proname IN ({fn*})
+",
+      .con = connection
+    )
+  )
+  DBI::dbDisconnect(connection)
+  cat(defs$definition, sep = "\n\n")
+}
