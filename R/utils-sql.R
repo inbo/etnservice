@@ -184,14 +184,14 @@ format_sql_args <- function(
     .data$argument %in% names(args)
   )
 
-  # An argument listed more than once means the database function is
-  # overloaded: multiple versions with different argument types exist.
+  # Reject duplicated argument entries that make the expected type unclear.
   duplicated_args <- unique(fn_args$argument[duplicated(fn_args$argument)])
   if (length(duplicated_args) > 0) {
     stop(
       glue::glue(
-        "Database function {fn} is overloaded, can't determine the type of ",
-        "argument(s): {glue::glue_collapse(duplicated_args, sep = ', ')}."
+        "Database function {fn} has duplicated argument entries; ",
+        "can't determine the type of argument(s): ",
+        "{glue::glue_collapse(duplicated_args, sep = ', ')}."
       ),
       call. = FALSE
     )
@@ -330,9 +330,10 @@ db_function_args <- function(
 #'   variables.
 #'
 #' @return A character vector with the function definition, invisibly. If the
-#'   function is overloaded, it contains one definition per overload and a
-#'   warning is raised. The definitions are also shown as a message, labelled
-#'   with their arguments, which can be silenced with [suppressMessages()].
+#'   function name is duplicated (multiple versions with different arguments
+#'   exist), it contains one definition per version and a warning is raised.
+#'   The definitions are also shown as a message, labelled with their arguments,
+#'   which can be silenced with [suppressMessages()].
 #' @family helper functions
 #' @examples
 #' \dontrun{
@@ -391,7 +392,7 @@ db_fn_definition <- function(
   if (nrow(defs) > 1) {
     warning(
       glue::glue(
-        "Database function {fn} is overloaded: {nrow(defs)} versions exist ",
+        "Database function name {fn} is duplicated: {nrow(defs)} versions exist ",
         "with different arguments."
       ),
       call. = FALSE
