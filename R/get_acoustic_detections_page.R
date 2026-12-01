@@ -200,15 +200,6 @@ get_acoustic_detections_page <- function(
   # Check limit: page_size
   assertthat::assert_that(assertthat::is.count(page_size))
   assertthat::assert_that(assertthat::is.flag(count))
-  if (count) {
-    limit_query <- glue::glue_sql("LIMIT ALL", .con = connection)
-  } else {
-    limit_query <- glue::glue_sql(
-      "LIMIT ",
-      format(page_size, scientific = FALSE),
-      .con = connection
-    )
-  }
 
   # Query creation and execution -----
   # Build the query to fetch the next page
@@ -231,7 +222,8 @@ get_acoustic_detections_page <- function(
   sql_fn_args <- format_sql_args(
     fn = db_fn_to_use,
     next_id_pk = next_id_pk,
-    limit_query = as.integer(page_size),
+    # If we are counting, can't set a LIMIT or we'll only count up to the limit
+    limit_query = if (count) NA_integer_ else as.integer(page_size),
     start_date = start_date,
     end_date = end_date,
     tag_serial_number = tag_serial_number,
