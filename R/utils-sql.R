@@ -297,7 +297,34 @@ db_function_args <- function(
     dplyr::distinct()
 }
 
-get_fn_definition <- function(
+#' Print the definition of a digital twin SQL function
+#'
+#' Looks up the `CREATE FUNCTION` statement of a function in the
+#' `digital_twin` schema of the ETN database and prints it to the console.
+#' Useful for inspecting the arguments, filters and query logic of the database
+#' functions called by etnservice.
+#'
+#' @param fn Character. Name of the database function to show the definition
+#'   of. Must be one of the functions returned by `digital_twin.get_functions()`.
+#' @param credentials A list with the username and password to connect to the
+#'   ETN database. Defaults to the `ETN_USER` and `ETN_PWD` environment
+#'   variables.
+#'
+#' @return `NULL`, invisibly. Called for its side effect of printing the
+#'   function definition. If the function is overloaded, all definitions are
+#'   printed.
+#' @family helper functions
+#' @examples
+#' \dontrun{
+#' db_fn_definition(
+#'   fn = "get_detections_network",
+#'   credentials = list(
+#'     username = Sys.getenv("ETN_USER"),
+#'     password = Sys.getenv("ETN_PWD")
+#'   )
+#' )
+#' }
+db_fn_definition <- function(
   fn,
   credentials = list(
     username = Sys.getenv("ETN_USER"),
