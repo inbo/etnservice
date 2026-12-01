@@ -119,26 +119,26 @@ test_that("get_acoustic_detections_page() returns the expected columns", {
     animal_project_code = "2004_Gudena"
   )
   expected_col_names <- c(
-    "detection_id",
-    "date_time",
-    "tag_serial_number",
-    "acoustic_tag_id",
-    "animal_project_code",
-    "animal_id",
-    "scientific_name",
     "acoustic_project_code",
-    "receiver_id",
-    "station_name",
+    "acoustic_tag_id",
+    "animal_id",
+    "animal_project_code",
+    "date_time",
     "deploy_latitude",
     "deploy_longitude",
-    "sensor_value",
+    "deployment_id",
+    "detection_id",
+    "qc_flag",
+    "receiver_id",
+    "scientific_name",
     "sensor_unit",
-    "sensor2_value",
+    "sensor_value",
     "sensor2_unit",
+    "sensor2_value",
     "signal_to_noise_ratio",
     "source_file",
-    "qc_flag",
-    "deployment_id"
+    "station_name",
+    "tag_serial_number"
   )
   expect_length(names(df), length(expected_col_names))
   expect_equal(names(df), expected_col_names)
