@@ -224,7 +224,9 @@ get_acoustic_detections_page <- function(
     # Avoid scientific notation, use DBI so we can page beyond id_pk over the
     # integer limit
     next_id_pk = DBI::SQL(format(next_id_pk, scientific = FALSE)),
-    # If we are counting, can't set a LIMIT or we'll only count up to the limit
+    # If we are counting, can't set a LIMIT or we'll only count up to the limit.
+    # Na_integer_ should evaluate to NULL which is no limit, if we pass NULL,
+    # the argument will get filtered out by format_sql_args().
     limit_query = if (count) NA_integer_ else as.integer(page_size),
     start_date = start_date,
     end_date = end_date,
