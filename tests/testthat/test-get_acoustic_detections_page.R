@@ -29,7 +29,10 @@ test_that("get_acoustic_detections_page() returns error for incorrect connection
 })
 
 test_that("get_acoustic_detections_page() returns a tibble", {
-  df <- get_acoustic_detections_page(page_size = 50)
+  df <- get_acoustic_detections_page(
+    page_size = 50,
+    animal_project_code = "2004_Gudena"
+  )
   expect_s3_class(df, "data.frame")
   expect_s3_class(df, "tbl")
 })
@@ -105,7 +108,10 @@ test_that("get_acoustic_detections_page() allows setting of page_size", {
 })
 
 test_that("get_acoustic_detections_page() returns the expected columns", {
-  df <- get_acoustic_detections_page(page_size = 50)
+  df <- get_acoustic_detections_page(
+    page_size = 50,
+    animal_project_code = "2004_Gudena"
+  )
   expected_col_names <- c(
     "detection_id",
     "date_time",
@@ -144,11 +150,15 @@ test_that("get_acoustic_detections_page() returns only count column on count", {
 })
 
 test_that("pagination via next_id_pk returns non-overlapping pages", {
-  first_page <- get_acoustic_detections_page(page_size = 300)
+  first_page <- get_acoustic_detections_page(
+    page_size = 300,
+    animal_project_code = "2004_Gudena"
+  )
   expect_true(nrow(first_page) > 0)
   max_id_first_page <- max(first_page$detection_id)
 
   second_page <- get_acoustic_detections_page(
+    animal_project_code = "2004_Gudena",
     page_size = 300,
     next_id_pk = max_id_first_page
   )
