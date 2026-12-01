@@ -167,7 +167,10 @@ format_sql_args <- function(
 
   # Check if requested function is a database function
   if (!any(fn %in% db_function_args(credentials = credentials)$fn_name)) {
-    stop(glue::glue("{fn} is not a recognized {.pkg etnservice} function."))
+    stop(
+      glue::glue("{fn} is not a recognized etnservice function."),
+      call. = FALSE
+    )
   }
   args <- rlang::list2(...) |>
     # Drop NULL arguments: don't pass NULL as a query value to the SQL function,
@@ -179,7 +182,22 @@ format_sql_args <- function(
     db_function_args(credentials = credentials),
     .data$fn_name == fn,
     .data$argument %in% names(args)
-  ) |>
+  )
+
+  # An argument listed more than once means the database function is
+  # overloaded: multiple versions with different argument types exist.
+  duplicated_args <- unique(fn_args$argument[duplicated(fn_args$argument)])
+  if (length(duplicated_args) > 0) {
+    stop(
+      glue::glue(
+        "Database function {fn} is overloaded, can't determine the type of ",
+        "argument(s): {glue::glue_collapse(duplicated_args, sep = ', ')}."
+      ),
+      call. = FALSE
+    )
+  }
+
+  fn_args <- fn_args |>
     dplyr::mutate(
       value = unname(args[.data$argument]),
       pg_value = purrr::pmap_chr(
