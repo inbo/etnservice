@@ -364,5 +364,7 @@ db_fn_definition <- function(
     )
   )
   DBI::dbDisconnect(connection)
-  cat(defs$definition, sep = "\n\n")
+
+  message(paste(defs$definition, collapse = "\n\n"))
+  invisible(defs$definition)
 }
