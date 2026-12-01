@@ -183,7 +183,9 @@ format_sql_args <- function(
     dplyr::mutate(
       value = unname(args[.data$argument]),
       pg_value = purrr::pmap_chr(
-        list(.data$value, .data$argument_type, .data$argument_default),
+        # The database function returns a misspelled field, we need to propagate
+        # this spelling mistake.
+        list(.data$value, .data$argument_type, .data$agument_default),
         \(val, type, default) {
           type_is_array <- stringr::str_ends(type, stringr::fixed("[]"))
           # Also return FALSE when default is NA.
