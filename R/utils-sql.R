@@ -277,7 +277,7 @@ db_function_args <- function(
   DBI::dbDisconnect(connection)
 
   # Parse to a tibble
-  tibble::tibble(
+  dplyr::tibble(
     fn_name = fns$function_name,
     fn_desc = fns[fns$function_name == fn_name, "description"]
   ) |>
