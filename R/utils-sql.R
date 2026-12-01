@@ -334,6 +334,12 @@ db_fn_definition <- function(
   # Check if credentials object has right shape
   check_credentials(credentials)
 
+  # Check that the queried function exists.
+  rlang::arg_match0(
+    fn,
+    values = unique(db_function_args(credentials = credentials)$fn_name)
+  )
+
   # Create connection object
   connection <- connect_to_etn(credentials$username, credentials$password)
 
@@ -343,9 +349,6 @@ db_fn_definition <- function(
       DBI::dbDisconnect(connection)
     }
   )
-
-  # Check that the queried function exists.
-  rlang::arg_match0(fn, values = unique(db_function_args()$fn_name))
 
   defs <- DBI::dbGetQuery(
     connection,
