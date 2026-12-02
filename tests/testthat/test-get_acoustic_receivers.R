@@ -25,11 +25,11 @@ test_that("get_acoustic_receivers() returns a tibble", {
   expect_s3_class(df, "tbl")
 })
 
-# TODO: re-enable after https://github.com/inbo/etn/issues/251
-# test_that("get_acoustic_receivers() returns unique receiver_id", {
-#   df <- get_acoustic_receivers(credentials)
-#   expect_equal(nrow(df), nrow(df |> distinct(receiver_id)))
-# })
+test_that("get_acoustic_receivers() returns unique receiver_id", {
+  skip("TODO: re-enable after https://github.com/inbo/etn/issues/251")
+  df <- get_acoustic_receivers(credentials)
+  expect_equal(nrow(df), nrow(df |> distinct(receiver_id)))
+})
 
 test_that("get_acoustic_receivers() returns the expected columns", {
   df <- get_acoustic_receivers(credentials)
@@ -129,7 +129,13 @@ test_that("get_acoustic_receivers() allows selecting on status", {
 })
 
 test_that("get_acoustic_receivers() does not return cpod receivers", {
+  # Check that no receiver model: CPOD receivers are in the returned data
+  expect_disjoint(
+    unique(dplyr::pull(get_acoustic_receivers(), "receiver_model")),
+    "CPOD"
+  )
   # C-POD-408 is a cpod receiver
-  df <- get_acoustic_receivers(credentials, receiver_id = "C-POD-CPOD-638")
+  skip_if_not("C-POD-408" %in% list_receiver_ids())
+  df <- get_acoustic_receivers(credentials, receiver_id = "C-POD-408")
   expect_shape(df, nrow = 0)
 })
