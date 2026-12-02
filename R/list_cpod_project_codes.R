@@ -29,7 +29,11 @@ list_cpod_project_codes <- function(credentials = list(
 
   query <- glue::glue_sql("
   SELECT DISTINCT project_code
-  FROM digital_twin.get_projects(p_project_type => ARRAY['cpod']::text[])
+  FROM digital_twin.get_projects(
+    p_project_type => ARRAY['cpod']::text[],
+    p_moratorium => TRUE,
+    p_include_otn => TRUE
+  )
   ",
   .con = connection
   )
