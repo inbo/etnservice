@@ -64,7 +64,9 @@ get_cpod_projects <- function(credentials = list(
   )
 
   query <- glue::glue_sql(
-    "SELECT * FROM digital_twin.get_projects({DBI::SQL(sql_fn_args)})",
+    "SELECT * FROM digital_twin.get_projects(
+      {DBI::SQL(sql_fn_args)}, p_moratorium => TRUE, p_include_otn => TRUE
+    )",
     .con = connection
   )
   projects <- DBI::dbGetQuery(connection, query)
