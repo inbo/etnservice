@@ -53,9 +53,6 @@ get_acoustic_receivers <- function(
   check_connection(connection)
 
   # Check receiver_id
-  if (is.null(receiver_id)) {
-    receiver_id_query <- "True"
-      "receiver.receiver IN ({receiver_id*})",
   if (!is.null(receiver_id)) {
     receiver_id <- check_value(
       receiver_id,
@@ -90,28 +87,6 @@ get_acoustic_receivers <- function(
     "SELECT * FROM digital_twin.get_receivers({DBI::SQL(sql_fn_args)})",
     .con = connection
   )
-      receiver.ar_enable_code_address AS ar_enable_code_address,
-      receiver.ar_release_code AS ar_release_code,
-      receiver.ar_disable_code AS ar_disable_code,
-      receiver.ar_tilt_code AS ar_tilt_code,
-      receiver.ar_tilt_after_deploy AS ar_tilt_after_deploy
-      -- receiver.id_pk
-      -- receiver.external_id
-    FROM
-      ({receiver_sql}) AS receiver
-      LEFT JOIN common.manufacturer AS manufacturer
-          ON receiver.manufacturer_fk = manufacturer.id_pk
-      LEFT JOIN common.etn_group AS owner_organization
-        ON receiver.owner_group_fk_limited = owner_organization.id_pk
-      LEFT JOIN common.projects AS financing_project
-        ON receiver.financing_project_fk = financing_project.id
-      LEFT JOIN ({acoustic_tag_id_sql}) AS acoustic_tag_id
-        ON receiver.built_in_tag_device_fk = acoustic_tag_id.tag_device_fk
-    WHERE
-      receiver.receiver_type = 'acoustic_telemetry'
-      AND {receiver_id_query}
-      AND {status_query}
-    ", .con = connection)
   receivers <- DBI::dbGetQuery(connection, query)
 
   # Close connection
