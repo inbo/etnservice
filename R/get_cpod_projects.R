@@ -29,54 +29,46 @@ get_cpod_projects <- function(credentials = list(
                                 password = Sys.getenv("ETN_PWD")
                               ),
                               cpod_project_code = NULL) {
-
   # Check if credentials object has right shape
   check_credentials(credentials)
 
   # Create connection object
   connection <- connect_to_etn(credentials$username, credentials$password)
- 
+
   # Ensure the connection is closed when the function exits, even when it fails.
   withr::defer(
     if (DBI::dbIsValid(connection)) {
       DBI::dbDisconnect(connection)
     }
   )
-  
+
   # Check connection
   check_connection(connection)
 
   # Check cpod_project_code
-  if (is.null(cpod_project_code)) {
-    cpod_project_code_query <- "True"
-  } else {
+  if (!is.null(cpod_project_code)) {
     cpod_project_code <- check_value(
       cpod_project_code,
       list_cpod_project_codes(credentials),
       "cpod_project_code",
       lowercase = TRUE
     )
-    cpod_project_code_query <- glue::glue_sql(
-      "LOWER(project.project_code) IN ({cpod_project_code*})",
-      .con = connection
-    )
   }
 
-  project_sql <- glue::glue_sql(
-    readr::read_file(system.file("sql", "project.sql", package = "etnservice")),
-    .con = connection
+  # Build query
+  sql_fn_args <- format_sql_args(
+    fn = "get_projects",
+    acoustic_project_code = cpod_project_code,
+    project_type = "cpod",
+    credentials = credentials
   )
 
-  # Build query
-  query <- glue::glue_sql("
-    SELECT
-      project.*
-    FROM
-      ({project_sql}) AS project
-    WHERE
-      project_type = 'cpod'
-      AND {cpod_project_code_query}
-    ", .con = connection)
+  query <- glue::glue_sql(
+    "SELECT * FROM digital_twin.get_projects(
+      {DBI::SQL(sql_fn_args)}, p_moratorium => TRUE, p_include_otn => TRUE
+    )",
+    .con = connection
+  )
   projects <- DBI::dbGetQuery(connection, query)
 
   # Close connection
@@ -84,7 +76,7 @@ get_cpod_projects <- function(credentials = list(
 
   # Sort data
   projects <-
-    projects %>%
+    projects |>
     dplyr::arrange(.data$project_code)
 
   # Return data

@@ -6,11 +6,15 @@ credentials <- list(
 test_that("get_acoustic_receivers() returns error for incorrect credentials", {
   expect_error(
     get_acoustic_receivers(credentials = "not_a_credentials"),
-    "Failed to connect to the database."
+    "The credentials need to contain a 'username' field."
   )
   expect_error(
-    get_acoustic_receivers(credentials = list(username = "not a username",
-                                               password = "the wrong pwd")),
+    get_acoustic_receivers(
+      credentials = list(
+        username = "not a username",
+        password = "the wrong pwd"
+      )
+    ),
     "Failed to connect to the database."
   )
 })
@@ -21,11 +25,11 @@ test_that("get_acoustic_receivers() returns a tibble", {
   expect_s3_class(df, "tbl")
 })
 
-# TODO: re-enable after https://github.com/inbo/etn/issues/251
-# test_that("get_acoustic_receivers() returns unique receiver_id", {
-#   df <- get_acoustic_receivers(credentials)
-#   expect_equal(nrow(df), nrow(df %>% distinct(receiver_id)))
-# })
+test_that("get_acoustic_receivers() returns unique receiver_id", {
+  skip("TODO: re-enable after https://github.com/inbo/etn/issues/251")
+  df <- get_acoustic_receivers(credentials)
+  expect_equal(nrow(df), nrow(df |> distinct(receiver_id)))
+})
 
 test_that("get_acoustic_receivers() returns the expected columns", {
   df <- get_acoustic_receivers(credentials)
@@ -59,40 +63,57 @@ test_that("get_acoustic_receivers() returns the expected columns", {
 
 test_that("get_acoustic_receivers() allows selecting on receiver_id", {
   # Errors
-  expect_error(get_acoustic_receivers(credentials, receiver_id = "not_a_receiver_id"))
-  expect_error(get_acoustic_receivers(credentials, receiver_id = c("VR2W-124070", "not_a_receiver_id")))
+  expect_error(get_acoustic_receivers(
+    credentials,
+    receiver_id = "not_a_receiver_id"
+  ))
+  expect_error(get_acoustic_receivers(
+    credentials,
+    receiver_id = c("VR2W-124070", "not_a_receiver_id")
+  ))
 
   # Select single value
   single_select <- "VR2W-124070" # From demer
-  single_select_df <- get_acoustic_receivers(credentials, receiver_id = single_select)
+  single_select_df <- get_acoustic_receivers(
+    credentials,
+    receiver_id = single_select
+  )
   expect_equal(
-    single_select_df %>% distinct(receiver_id) %>% pull(),
+    single_select_df |> distinct(receiver_id) |> pull(),
     c(single_select)
   )
   expect_gt(nrow(single_select_df), 0)
 
   # Select multiple values
   multi_select <- c("VR2W-124070", "VR2W-124078")
-  multi_select_df <- get_acoustic_receivers(credentials, receiver_id = multi_select)
+  multi_select_df <- get_acoustic_receivers(
+    credentials,
+    receiver_id = multi_select
+  )
   expect_equal(
-    multi_select_df %>% distinct(receiver_id) %>% pull() %>% sort(),
+    multi_select_df |> distinct(receiver_id) |> pull() |> sort(),
     c(multi_select)
   )
   expect_gt(nrow(multi_select_df), nrow(single_select_df))
 })
 
 
-
 test_that("get_acoustic_receivers() allows selecting on status", {
   # Errors
   expect_error(get_acoustic_receivers(credentials, status = "not_a_status"))
-  expect_error(get_acoustic_receivers(credentials, status = c("broken", "not_a_status")))
+  expect_error(get_acoustic_receivers(
+    credentials,
+    status = c("broken", "not_a_status")
+  ))
 
   # Select single value
   single_select <- "broken"
-  single_select_df <- get_acoustic_receivers(credentials, status = single_select)
+  single_select_df <- get_acoustic_receivers(
+    credentials,
+    status = single_select
+  )
   expect_equal(
-    single_select_df %>% distinct(status) %>% pull(),
+    single_select_df |> distinct(status) |> pull(),
     c(single_select)
   )
   expect_gt(nrow(single_select_df), 0)
@@ -101,14 +122,20 @@ test_that("get_acoustic_receivers() allows selecting on status", {
   multi_select <- c("broken", "lost")
   multi_select_df <- get_acoustic_receivers(credentials, status = multi_select)
   expect_equal(
-    multi_select_df %>% distinct(status) %>% pull() %>% sort(),
+    multi_select_df |> distinct(status) |> pull() |> sort(),
     c(multi_select)
   )
   expect_gt(nrow(multi_select_df), nrow(single_select_df))
 })
 
 test_that("get_acoustic_receivers() does not return cpod receivers", {
+  # Check that no receiver model: CPOD receivers are in the returned data
+  expect_disjoint(
+    unique(dplyr::pull(get_acoustic_receivers(), "receiver_model")),
+    "CPOD"
+  )
   # C-POD-408 is a cpod receiver
+  skip_if_not("C-POD-408" %in% list_receiver_ids())
   df <- get_acoustic_receivers(credentials, receiver_id = "C-POD-408")
-  expect_equal(nrow(df), 0)
+  expect_shape(df, nrow = 0)
 })
