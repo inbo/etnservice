@@ -29,54 +29,44 @@ get_animal_projects <- function(credentials = list(
                                   password = Sys.getenv("ETN_PWD")
                                 ),
                                 animal_project_code = NULL) {
-
   # Check if credentials object has right shape
   check_credentials(credentials)
 
   # Create connection object
   connection <- connect_to_etn(credentials$username, credentials$password)
-  
+
   # Ensure the connection is closed when the function exits, even when it fails.
   withr::defer(
     if (DBI::dbIsValid(connection)) {
       DBI::dbDisconnect(connection)
     }
   )
-  
+
   # Check connection
   check_connection(connection)
 
   # Check animal_project_code
-  if (is.null(animal_project_code)) {
-    animal_project_code_query <- "True"
-  } else {
+  if (!is.null(animal_project_code)) {
     animal_project_code <- check_value(
       animal_project_code,
       list_animal_project_codes(credentials),
       "animal_project_code",
       lowercase = TRUE
     )
-    animal_project_code_query <- glue::glue_sql(
-      "LOWER(project.project_code) IN ({animal_project_code*})",
-      .con = connection
-    )
   }
 
-  project_sql <- glue::glue_sql(
-    readr::read_file(system.file("sql", "project.sql", package = "etnservice")),
-    .con = connection
+  # Build query
+  sql_fn_args <- format_sql_args(
+    fn = "get_projects",
+    acoustic_project_code = animal_project_code,
+    project_type = "animal",
+    credentials = credentials
   )
 
-  # Build query
-  query <- glue::glue_sql("
-    SELECT
-      project.*
-    FROM
-      ({project_sql}) AS project
-    WHERE
-      project_type = 'animal'
-      AND {animal_project_code_query}
-    ", .con = connection)
+  query <- glue::glue_sql(
+    "SELECT * FROM digital_twin.get_projects({DBI::SQL(sql_fn_args)})",
+    .con = connection
+  )
   projects <- DBI::dbGetQuery(connection, query)
 
   # Close connection
