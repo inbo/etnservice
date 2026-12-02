@@ -62,11 +62,14 @@
   }
 
   # Check status
+  if (!is.null(status)) {
     valid_status <- c(
       "active",
       "available",
       "broken",
       "inactive",
+      "lost",
+      "returned"
     )
     status <- check_value(status, valid_status, "status")
   }
