@@ -241,6 +241,40 @@ format_sql_args <- function(
     glue::glue_sql_collapse(sep = ", ")
 }
 
+# Capture the function arguments to translate into SQL
+check_ids <- function(args = mget(names(formals()), envir = parent.env())) {
+  # Drop arguments set to NULL, we don't need to pass these to the sql function
+  args <- purrr::compact(args)
+  # Check if the provided value for arguments is valid, and convert if necessary
+  args <-
+    purrr::imap(args, \(value, argument) {
+      # For arguments ending on code, id or name, check the value against the
+      # respective list_ function, and convert to lowercase to match against the
+      # database (this is not built into the sql functions).
+      if (
+        any(
+          stringr::str_ends(argument, stringr::fixed("code")),
+          stringr::str_ends(argument, stringr::fixed("name")),
+          stringr::str_ends(argument, stringr::fixed("id"))
+        )
+      ) {
+        check_value(
+          x = value,
+          y = do.call(
+            # Call the argument listing function by guessing the function name
+            glue::glue("list_", argument, "s"),
+            # No arguments needed for list functions
+            args = list()
+          ),
+          lowercase = TRUE
+        )
+        # For all other arguments, don't use check_value()
+      } else {
+        value
+      }
+    })
+}
+
 # fns <-
 #   DBI::dbGetQuery(connection,
 #                   glue::glue_sql("SELECT * FROM digital_twin.{DBI::SQL('get_functions')}()",
