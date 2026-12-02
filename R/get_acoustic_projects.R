@@ -29,7 +29,6 @@ get_acoustic_projects <- function(credentials = list(
                                     password = Sys.getenv("ETN_PWD")
                                   ),
                                   acoustic_project_code = NULL) {
-
   # Check if credentials object has right shape
   check_credentials(credentials)
 
@@ -48,36 +47,27 @@ get_acoustic_projects <- function(credentials = list(
   check_connection(connection)
 
   # Check acoustic_project_code
-  if (is.null(acoustic_project_code)) {
-    acoustic_project_code_query <- "True"
-  } else {
+  if (!is.null(acoustic_project_code)) {
     acoustic_project_code <- check_value(
       acoustic_project_code,
       list_acoustic_project_codes(credentials),
       "acoustic_project_code",
       lowercase = TRUE
     )
-    acoustic_project_code_query <- glue::glue_sql(
-      "LOWER(project.project_code) IN ({acoustic_project_code*})",
-      .con = connection
-    )
   }
 
-  project_sql <- glue::glue_sql(
-    readr::read_file(system.file("sql", "project.sql", package = "etnservice")),
-    .con = connection
+  # Build query
+  sql_fn_args <- format_sql_args(
+    fn = "get_projects",
+    acoustic_project_code = acoustic_project_code,
+    project_type = "acoustic",
+    credentials = credentials
   )
 
-  # Build query
-  query <- glue::glue_sql("
-    SELECT
-      project.*
-    FROM
-      ({project_sql}) AS project
-    WHERE
-      project_type = 'acoustic'
-      AND {acoustic_project_code_query}
-    ", .con = connection)
+  query <- glue::glue_sql(
+    "SELECT * FROM digital_twin.get_projects({DBI::SQL(sql_fn_args)})",
+    .con = connection
+  )
   projects <- DBI::dbGetQuery(connection, query)
 
   # Close connection
