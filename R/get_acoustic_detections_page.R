@@ -73,6 +73,9 @@ get_acoustic_detections_page <- function(
   check_connection(connection)
 
   # Argument checks and conversion to query elements -----
+  # Check next_id_pk: positive scalar integer
+  assertthat::assert_that(assertthat::is.count(next_id_pk))
+
   # Check start_date
   if (!is.null(start_date)) {
     start_date <- check_date_time(start_date, "start_date")
