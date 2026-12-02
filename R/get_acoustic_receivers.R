@@ -29,10 +29,13 @@
 #'
 #' # Get a specific acoustic receiver
 #' get_acoustic_receivers(credentials, receiver_id = "VR2W-124070")
-                                     password = Sys.getenv("ETN_PWD")
-                                   ),
-                                   receiver_id = NULL,
-                                   status = NULL) {
+get_acoustic_receivers <- function(
+  credentials = list(
+    username = Sys.getenv("ETN_USER"),
+    password = Sys.getenv("ETN_PWD")
+  ),
+  receiver_id = NULL,
+  status = NULL
 ) {
   # Check if credentials object has right shape
   check_credentials(credentials)
