@@ -242,7 +242,13 @@ format_sql_args <- function(
 }
 
 # Capture the function arguments to translate into SQL
-check_ids <- function(args = mget(names(formals()), envir = parent.env())) {
+check_ids <- function(
+  args = mget(names(formals()), envir = parent.env()),
+  credentials = list(
+    username = Sys.getenv("ETN_USER"),
+    password = Sys.getenv("ETN_PWD")
+  )
+) {
   # Drop arguments set to NULL, we don't need to pass these to the sql function
   args <- purrr::compact(args)
   # Check if the provided value for arguments is valid, and convert if necessary
@@ -263,8 +269,8 @@ check_ids <- function(args = mget(names(formals()), envir = parent.env())) {
           y = do.call(
             # Call the argument listing function by guessing the function name
             glue::glue("list_", argument, "s"),
-            # No arguments needed for list functions
-            args = list()
+            # Pass credentials to list functions
+            args = list(credentials = credentials)
           ),
           lowercase = TRUE
         )
