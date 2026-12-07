@@ -5,6 +5,10 @@
 #' @param credentials A list with the username and password to connect to the ETN database.
 #' @param acoustic_project_code Character (vector). One or more acoustic
 #'   project codes. Case-insensitive.
+#' @param include_moratorium Logical. Include projects under moratorium and
+#'   projects with an unknown moratorium status. Defaults to `TRUE`.
+#' @param include_otn Logical. Include OTN projects and projects with an unknown
+#'   source. Defaults to `TRUE`.
 #'
 #' @return A tibble with acoustic project data, sorted by `project_code`. See
 #'   also
@@ -28,9 +32,17 @@ get_acoustic_projects <- function(credentials = list(
                                     username = Sys.getenv("ETN_USER"),
                                     password = Sys.getenv("ETN_PWD")
                                   ),
-                                  acoustic_project_code = NULL) {
+                                  acoustic_project_code = NULL,
+                                  include_moratorium = TRUE,
+                                  include_otn = TRUE) {
   # Check if credentials object has right shape
   check_credentials(credentials)
+  assertthat::assert_that(
+    assertthat::is.flag(include_moratorium),
+    !is.na(include_moratorium),
+    assertthat::is.flag(include_otn),
+    !is.na(include_otn)
+  )
 
   # create connection object
   connection <-
@@ -50,7 +62,11 @@ get_acoustic_projects <- function(credentials = list(
   if (!is.null(acoustic_project_code)) {
     acoustic_project_code <- check_value(
       acoustic_project_code,
-      list_acoustic_project_codes(credentials),
+      list_acoustic_project_codes(
+        credentials,
+        include_moratorium = include_moratorium,
+        include_otn = include_otn
+      ),
       "acoustic_project_code",
       lowercase = TRUE
     )
@@ -61,6 +77,8 @@ get_acoustic_projects <- function(credentials = list(
     fn = "get_projects",
     acoustic_project_code = acoustic_project_code,
     project_type = "acoustic",
+    moratorium = include_moratorium,
+    include_otn = include_otn,
     credentials = credentials
   )
 
