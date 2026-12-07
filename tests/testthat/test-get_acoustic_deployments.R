@@ -204,6 +204,7 @@ test_that("get_acoustic_deployments() allows selecting on multiple parameters", 
 
 test_that("get_acoustic_deployments() does not return cpod deployments", {
   # C-POD-408 is a cpod receiver
+  skip_if_not("C-POD-408" %in% list_receiver_ids())
   df <- get_acoustic_deployments(credentials, receiver_id = "C-POD-408")
   expect_equal(nrow(df), 0)
 })
