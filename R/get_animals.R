@@ -124,11 +124,6 @@ get_animals <- function(
     )
   }
 
-  tag_sql <- glue::glue_sql(
-    readr::read_file(system.file("sql", "tag.sql", package = "etnservice")),
-    .con = connection
-  )
-
   # Build query
   sql_fn_args <- format_sql_args(
     fn = "get_animals",
