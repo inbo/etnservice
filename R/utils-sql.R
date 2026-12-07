@@ -223,6 +223,9 @@ format_sql_args <- function(
             # Casting ::{DBI::SQL(type)} also prevents errors on empty arrays
             glue::glue_sql("ARRAY[{val*}]::{DBI::SQL(type)}", .con = connection)
           } else if (type == "boolean") {
+            if (!is.logical(val) || length(val) != 1L || is.na(val)) {
+              stop("Database boolean arguments must be a single TRUE or FALSE.", call. = FALSE)
+            }
             if (val) "TRUE" else "FALSE"
           } else {
             # Safely quotes strings/dates via connection instead of raw DBI::SQL()
