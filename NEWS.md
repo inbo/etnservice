@@ -4,6 +4,8 @@
 - The internal helpers `get_val()` and `extract_temp_key()` were removed from `etnservice`, both were unused in this package and have since migrated to become internal helpers in the `etn` package. After this housekeeping, the `httr` package is no longer a dependency of `etnservice` (#198).
 - etnservice now has a new logo using a public domain image thanks to the biodiversity heritage library (DOI: https://doi.org/10.5962/bhl.title.13625) (#200).
 - `get_acoustic_detections_page()` now returns columns in a different order because it uses the database function output directly. It is safer to refer to columns by name rather than position (#205).
+- list functions: `list_acoustic_project_codes`, `list_animal_project_codes` & `list_cpod_project_codes` now support the `include_moratorium` and `include_otn` arguments, both defaulting to `TRUE`. This is the same behaviour as before, but is now explicitly needed due to the switch to database functions. (#177)
+- get functions: `get_acoustic_projects`, `get_animal_projects` & `get_cpod_projects` now support the `include_moratorium` and `include_otn` arguments, both defaulting to `TRUE`. This is the same behaviour as before, but is now explicitly needed due to the switch to database functions. (#177)
 
 # etnservice 0.7.2
 - etnservice now relies on R >= 4.2.0 due to the dependency on `odbc` and `arrow` (#179). 
