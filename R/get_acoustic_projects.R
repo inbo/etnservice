@@ -58,19 +58,18 @@ get_acoustic_projects <- function(credentials = list(
   # Check connection
   check_connection(connection)
 
-  # Check acoustic_project_code
-  if (!is.null(acoustic_project_code)) {
-    acoustic_project_code <- check_value(
-      acoustic_project_code,
-      list_acoustic_project_codes(
-        credentials,
+  # Check identifiers
+  ids <- check_ids(
+    list(acoustic_project_code = acoustic_project_code),
+    credentials,
+    options = list(
+      acoustic_project_code = list(
         include_moratorium = include_moratorium,
         include_otn = include_otn
-      ),
-      "acoustic_project_code",
-      lowercase = TRUE
+      )
     )
-  }
+  )
+  acoustic_project_code <- ids$acoustic_project_code
 
   # Build query
   sql_fn_args <- format_sql_args(

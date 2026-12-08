@@ -54,19 +54,18 @@ get_cpod_projects <- function(credentials = list(
   # Check connection
   check_connection(connection)
 
-  # Check cpod_project_code
-  if (!is.null(cpod_project_code)) {
-    cpod_project_code <- check_value(
-      cpod_project_code,
-      list_cpod_project_codes(
-        credentials,
+  # Check identifiers
+  ids <- check_ids(
+    list(cpod_project_code = cpod_project_code),
+    credentials,
+    options = list(
+      cpod_project_code = list(
         include_moratorium = include_moratorium,
         include_otn = include_otn
-      ),
-      "cpod_project_code",
-      lowercase = TRUE
+      )
     )
-  }
+  )
+  cpod_project_code <- ids$cpod_project_code
 
   # Build query
   sql_fn_args <- format_sql_args(

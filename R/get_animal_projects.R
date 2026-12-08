@@ -54,19 +54,18 @@ get_animal_projects <- function(credentials = list(
   # Check connection
   check_connection(connection)
 
-  # Check animal_project_code
-  if (!is.null(animal_project_code)) {
-    animal_project_code <- check_value(
-      animal_project_code,
-      list_animal_project_codes(
-        credentials,
+  # Check identifiers
+  ids <- check_ids(
+    list(animal_project_code = animal_project_code),
+    credentials,
+    options = list(
+      animal_project_code = list(
         include_moratorium = include_moratorium,
         include_otn = include_otn
-      ),
-      "animal_project_code",
-      lowercase = TRUE
+      )
     )
-  }
+  )
+  animal_project_code <- ids$animal_project_code
 
   # Build query
   sql_fn_args <- format_sql_args(
