@@ -78,7 +78,7 @@ get_acoustic_deployments <- function(
     deployment_id <- check_value(
       deployment_id,
       list_deployment_ids(credentials),
-      "receiver_id"
+      "deployment_id"
     )
     deployment_id_query <- glue::glue_sql(
       "dep.id_pk IN ({deployment_id*})",
