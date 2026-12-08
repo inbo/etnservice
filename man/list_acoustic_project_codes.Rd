@@ -5,15 +5,22 @@
 \title{List all available acoustic project codes}
 \usage{
 list_acoustic_project_codes(
-  credentials = list(username = Sys.getenv("ETN_USER"), password = Sys.getenv("ETN_PWD"))
+  credentials = list(username = Sys.getenv("ETN_USER"), password = Sys.getenv("ETN_PWD")),
+  include_moratorium = TRUE,
+  include_otn = TRUE
 )
 }
 \arguments{
 \item{credentials}{A list with the username and password to connect to the ETN database.}
+
+\item{include_moratorium}{Logical. Include projects under moratorium and
+projects with an unknown moratorium status. Defaults to \code{TRUE}.}
+
+\item{include_otn}{Logical. Include OTN projects and projects with an unknown
+source. Defaults to \code{TRUE}.}
 }
 \value{
-A vector of all unique \code{project_code} of \code{type = "acoustic"} in
-\code{project.sql}.
+A vector of unique acoustic project codes.
 }
 \description{
 List all available acoustic project codes

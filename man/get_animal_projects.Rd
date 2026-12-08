@@ -6,7 +6,9 @@
 \usage{
 get_animal_projects(
   credentials = list(username = Sys.getenv("ETN_USER"), password = Sys.getenv("ETN_PWD")),
-  animal_project_code = NULL
+  animal_project_code = NULL,
+  include_moratorium = TRUE,
+  include_otn = TRUE
 )
 }
 \arguments{
@@ -14,6 +16,12 @@ get_animal_projects(
 
 \item{animal_project_code}{Character (vector). One or more animal project
 codes. Case-insensitive.}
+
+\item{include_moratorium}{Logical. Include projects under moratorium and
+projects with an unknown moratorium status. Defaults to \code{TRUE}.}
+
+\item{include_otn}{Logical. Include OTN projects and projects with an unknown
+source. Defaults to \code{TRUE}.}
 }
 \value{
 A tibble with animal project data, sorted by \code{project_code}. See
