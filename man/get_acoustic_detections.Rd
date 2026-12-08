@@ -41,8 +41,8 @@ project codes. Case-insensitive.}
 \item{station_name}{Character (vector). One or more deployment station
 names.}
 
-\item{limit}{Logical. Limit the number of returned records to 100 (useful
-for testing purposes). Defaults to \code{FALSE}.}
+\item{limit}{A single \code{TRUE} or \code{FALSE}. Limit the number of returned records
+to 100 (useful for testing purposes). Defaults to \code{FALSE}.}
 }
 \value{
 A tibble with acoustic detections data, sorted by \code{acoustic_tag_id}
