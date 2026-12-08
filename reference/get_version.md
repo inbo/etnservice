@@ -56,7 +56,7 @@ get_version()
 #> [1] "2e74d82ab1b8630b7acddf59c1420d0b"
 #> 
 #> $fn_checksums$get_acoustic_detections_page
-#> [1] "9025d39b15acd587a7c45dd877d1e607"
+#> [1] "53323eb967daf58f3e314fb99df1e338"
 #> 
 #> $fn_checksums$get_acoustic_projects
 #> [1] "2f16f6db52120168f69d5669e745bd1f"

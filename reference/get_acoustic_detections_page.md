@@ -92,7 +92,7 @@ get_acoustic_detections_page(
 
   Logical. If set to `TRUE` a data.frame is returned with a single
   column: the count of the number of records returned by the query.
-  `page_size` is ignored.
+  `page_size` is ignored and `next_id_pk` must be `0`.
 
 - ...:
 
