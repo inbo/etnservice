@@ -12,6 +12,7 @@
 #'
 #' @return A tibble with project data, sorted by `project_code`.
 #' @family helper functions
+#' @noRd
 #' @examples
 #' sql_get_projects(acoustic_project_code = "demer")
 #' sql_get_projects(acoustic_project_code = "Winde_Tjeukemeer", moratorium = TRUE)
@@ -131,6 +132,7 @@ sql_get_projects <- function(
 #' @return A SQL fragment containing the named arguments in PostgreSQL notation,
 #'   suitable for use inside a function call.
 #' @family helper functions
+#' @noRd
 #' @examples
 #' \dontrun{
 #' format_sql_args(
@@ -224,7 +226,10 @@ format_sql_args <- function(
             glue::glue_sql("ARRAY[{val*}]::{DBI::SQL(type)}", .con = connection)
           } else if (type == "boolean") {
             if (!is.logical(val) || length(val) != 1L || is.na(val)) {
-              stop("Database boolean arguments must be a single TRUE or FALSE.", call. = FALSE)
+              stop(
+                "Database boolean arguments must be a single TRUE or FALSE.",
+                call. = FALSE
+              )
             }
             if (val) "TRUE" else "FALSE"
           } else {
@@ -378,6 +383,7 @@ db_function_args <- function(
 #'   The definitions are also shown as a message, labelled with their arguments,
 #'   which can be silenced with [suppressMessages()].
 #' @family helper functions
+#' @noRd
 #' @examples
 #' \dontrun{
 #' db_fn_definition(
