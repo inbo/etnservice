@@ -28,7 +28,7 @@
 #' @param station_name Character (vector). One or more deployment station names.
 #' @param count Logical. If set to `TRUE` a data.frame is returned with a single
 #'   column: the count of the number of records returned by the query.
-#'   `page_size` is ignored.
+#'   `page_size` is ignored and `next_id_pk` must be `0`.
 #' @param ... Additional arguments passed to the function. Not used. Handy if
 #'   extra arguments are passed as a side effect of `do.call()`
 #'
@@ -214,6 +214,15 @@ get_acoustic_detections_page <- function(credentials = list(
   # Check limit: page_size
   assertthat::assert_that(assertthat::is.count(page_size))
   assertthat::assert_that(assertthat::is.flag(count))
+  assertthat::assert_that(
+    assertthat::is.number(next_id_pk),
+    msg = "`next_id_pk` must be a single number."
+  )
+  # Counting must start from the first record, otherwise the count is partial.
+  assertthat::assert_that(
+    !count || next_id_pk == 0,
+    msg = "`next_id_pk` must be 0 when `count = TRUE`."
+  )
   if (count) {
     limit_query <- glue::glue_sql("LIMIT ALL", .con = connection)
   } else {
