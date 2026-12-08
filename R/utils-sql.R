@@ -252,9 +252,10 @@ format_sql_args <- function(
 #' Check identifier arguments against available database values
 #'
 #' Validates identifier values using their corresponding `list_*()` functions.
-#' Project codes are matched case-insensitively and returned in lowercase;
-#' tag serial numbers are converted to character. Other identifiers are matched
-#' case-sensitively.
+#' Identifiers must be character; `animal_id`, `deployment_id` and
+#' `tag_serial_number` may also be numeric. Project codes are matched
+#' case-insensitively and returned in lowercase; tag serial numbers are
+#' converted to character. Other identifiers are matched case-sensitively.
 #'
 #' @param args A named list of identifier values. Supported names are
 #'   `acoustic_project_code`, `acoustic_tag_id`, `animal_id`,
@@ -291,24 +292,33 @@ check_ids <- function(
   ),
   options = list()
 ) {
-  # Arguments are passed to the check_value() helper.
+  # Arguments are passed to the check_value() helper. Identifiers with
+  # `numeric = TRUE` also accept numbers, all others must be character.
   rules <- list(
     acoustic_project_code = list(
       fn = list_acoustic_project_codes,
       lowercase = TRUE
     ),
     acoustic_tag_id = list(fn = list_acoustic_tag_ids, lowercase = FALSE),
-    animal_id = list(fn = list_animal_ids, lowercase = FALSE),
+    animal_id = list(fn = list_animal_ids, lowercase = FALSE, numeric = TRUE),
     animal_project_code = list(
       fn = list_animal_project_codes,
       lowercase = TRUE
     ),
     cpod_project_code = list(fn = list_cpod_project_codes, lowercase = TRUE),
-    deployment_id = list(fn = list_deployment_ids, lowercase = FALSE),
+    deployment_id = list(
+      fn = list_deployment_ids,
+      lowercase = FALSE,
+      numeric = TRUE
+    ),
     receiver_id = list(fn = list_receiver_ids, lowercase = FALSE),
     scientific_name = list(fn = list_scientific_names, lowercase = FALSE),
     station_name = list(fn = list_station_names, lowercase = FALSE),
-    tag_serial_number = list(fn = list_tag_serial_numbers, lowercase = FALSE)
+    tag_serial_number = list(
+      fn = list_tag_serial_numbers,
+      lowercase = FALSE,
+      numeric = TRUE
+    )
   )
 
   project_args <- c(
@@ -329,22 +339,29 @@ check_ids <- function(
   )
 
   args <- purrr::discard(args, is.null)
+  # Check all types before any database lookups.
+  purrr::iwalk(args, \(value, argument) {
+    allow_numeric <- isTRUE(rules[[argument]]$numeric)
+    assertthat::assert_that(
+      is.character(value) || (allow_numeric && is.numeric(value)),
+      msg = glue::glue(
+        "`{argument}` must be a {type} vector, not {class(value)[1]}.",
+        type = if (allow_numeric) "numeric or character" else "character"
+      )
+    )
+  })
   purrr::imap(args, \(value, argument) {
     rule <- rules[[argument]]
     # Handle exception: need to cast to character for this one. Format numbers
     # individually to avoid scientific notation (e.g. 1e+05) and shared
     # decimal places.
-    if (argument == "tag_serial_number") {
-      if (is.numeric(value)) {
-        formatted <- purrr::map_chr(
-          value,
-          \(x) format(x, scientific = FALSE, trim = TRUE, digits = 15)
-        )
-        formatted[is.na(value)] <- NA_character_
-        value <- formatted
-      } else {
-        value <- as.character(value)
-      }
+    if (argument == "tag_serial_number" && is.numeric(value)) {
+      formatted <- purrr::map_chr(
+        unname(value),
+        \(x) format(x, scientific = FALSE, trim = TRUE, digits = 15)
+      )
+      formatted[is.na(value)] <- NA_character_
+      value <- formatted
     }
     check_value(
       x = value,
