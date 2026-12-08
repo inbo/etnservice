@@ -202,7 +202,7 @@ test_that("get_acoustic_deployments() allows selecting on multiple parameters", 
   expect_gt(nrow(multiple_parameters_df), 0)
 })
 
-test_that("get_acoustic_detections() returns error on non logical open_only", {
+test_that("get_acoustic_deployments() returns error on non logical open_only", {
   expect_error(
     get_acoustic_deployments(
       open_only = NA
@@ -217,7 +217,7 @@ test_that("get_acoustic_detections() returns error on non logical open_only", {
   )
 })
 
-test_that("get_acoustic_detections() returns error on non logical limit", {
+test_that("get_acoustic_deployments() returns error on non logical limit", {
   expect_error(
     get_acoustic_deployments(
       limit = NA
