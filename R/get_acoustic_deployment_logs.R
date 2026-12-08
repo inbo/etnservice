@@ -26,6 +26,14 @@ get_acoustic_deployment_logs <- function(credentials = list(
   # Check if credentials object has right shape
   check_credentials(credentials)
 
+  # Check deployment_id before connecting to the database
+  if(missing(deployment_id)){
+    rlang::abort(
+      message = "Please provide at least one `deployment_id`",
+      class = "etn_no_dep_id_supplied"
+    )
+  }
+
   # Create connection object
   connection <- connect_to_etn(credentials$username, credentials$password)
 
@@ -39,24 +47,16 @@ get_acoustic_deployment_logs <- function(credentials = list(
   # Check connection
   check_connection(connection)
 
-  # Check deployment_id
-  if(missing(deployment_id)){
-    rlang::abort(
-      message = "Please provide at least one `deployment_id`",
-      class = "etn_no_dep_id_supplied"
-    )
-  } else {
-    # If the deployment ID is present:
-    deployment_id <- check_value(
-      deployment_id,
-      list_deployment_ids(credentials),
-      "deployment_id"
-    )
-    deployment_id_query <- glue::glue_sql(
-      "deployment_fk IN ({deployment_id*})",
-      .con = connection
-    )
-  }
+  # If the deployment ID is present:
+  deployment_id <- check_value(
+    deployment_id,
+    list_deployment_ids(credentials),
+    "deployment_id"
+  )
+  deployment_id_query <- glue::glue_sql(
+    "deployment_fk IN ({deployment_id*})",
+    .con = connection
+  )
 
   # Check limit
   assertthat::assert_that(is.logical(limit),
