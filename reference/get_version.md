@@ -47,7 +47,7 @@ get_version()
 #> [1] "563a5c8c8199c890cb69976480e92bd9"
 #> 
 #> $fn_checksums$get_acoustic_deployment_logs
-#> [1] "32836bcf9f790f51a28bc341e4082116"
+#> [1] "e56f39469cac48c1a1453ea00da58df4"
 #> 
 #> $fn_checksums$get_acoustic_deployments
 #> [1] "ae068e48247d1d6523397a443cef5d6e"

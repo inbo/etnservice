@@ -22,6 +22,11 @@
   the biodiversity heritage library (DOI:
   <https://doi.org/10.5962/bhl.title.13625>)
   ([\#200](https://github.com/inbo/etnservice/issues/200)).
+- [`get_acoustic_deployment_logs()`](https://inbo.github.io/etnservice/reference/get_acoustic_deployment_logs.md)
+  now checks for a missing `deployment_id` before connecting to the
+  database, so users get the “Please provide at least one
+  `deployment_id`” error instead of a connection error
+  ([\#211](https://github.com/inbo/etnservice/issues/211)).
 
 ## etnservice 0.7.2
 
