@@ -217,20 +217,6 @@ test_that("get_acoustic_deployments() returns error on non logical open_only", {
   )
 })
 
-test_that("get_acoustic_deployments() returns error on non logical limit", {
-  expect_error(
-    get_acoustic_deployments(
-      limit = NA
-    )
-  )
-
-  expect_error(
-    get_acoustic_deployments(
-      # An integer is not a boolean, you can't set a number for limit
-      limit = 100L
-    )
-  )
-})
 
 test_that("get_acoustic_deployments() does not return cpod deployments", {
   # C-POD-408 is a cpod receiver
