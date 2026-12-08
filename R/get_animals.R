@@ -77,11 +77,6 @@ get_animals <- function(
       list_animal_ids(credentials),
       "animal_id"
     )
-    animal_id_query <- glue::glue_sql(
-      "animal.id_pk IN ({animal_id*})",
-      .con = connection
-    )
-    # animal_id_query seems to work correctly with integers or strings: 'animal_id IN (\'304\')'
   }
 
   # Check animal_project_code
@@ -92,10 +87,6 @@ get_animals <- function(
       "animal_project_code",
       lowercase = TRUE
     )
-    animal_project_code_query <- glue::glue_sql(
-      "LOWER(animal_project.projectcode) IN ({animal_project_code*})",
-      .con = connection
-    )
   }
 
   # Check tag_serial_number
@@ -105,10 +96,6 @@ get_animals <- function(
       list_tag_serial_numbers(credentials),
       "tag_serial_number"
     )
-    tag_serial_number_query <- glue::glue_sql(
-      "tag.tag_serial_number IN ({tag_serial_number*})",
-      .con = connection
-    )
   }
 
   # Check scientific_name
@@ -117,10 +104,6 @@ get_animals <- function(
       scientific_name,
       list_scientific_names(credentials),
       "scientific_name"
-    )
-    scientific_name_query <- glue::glue_sql(
-      "animal.scientific_name IN ({scientific_name*})",
-      .con = connection
     )
   }
 

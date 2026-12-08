@@ -101,10 +101,6 @@ get_acoustic_detections_page <- function(
       list_tag_serial_numbers(credentials),
       "tag_serial_number"
     )
-    tag_serial_number_query <- glue::glue_sql(
-      "det.tag_serial_number IN ({tag_serial_number*})",
-      .con = connection
-    )
   }
 
   # Check acoustic_tag_id
@@ -113,10 +109,6 @@ get_acoustic_detections_page <- function(
       acoustic_tag_id,
       list_acoustic_tag_ids(credentials),
       "acoustic_tag_id"
-    )
-    acoustic_tag_id_query <- glue::glue_sql(
-      "det.transmitter IN ({acoustic_tag_id*})",
-      .con = connection
     )
   }
 
@@ -128,10 +120,6 @@ get_acoustic_detections_page <- function(
       "animal_project_code",
       lowercase = TRUE
     )
-    animal_project_code_query <- glue::glue_sql(
-      "LOWER(animal_project_code) IN ({animal_project_code*})",
-      .con = connection
-    )
   }
 
   # Check scientific_name
@@ -140,10 +128,6 @@ get_acoustic_detections_page <- function(
       scientific_name,
       list_scientific_names(credentials),
       "scientific_name"
-    )
-    scientific_name_query <- glue::glue_sql(
-      "animal_scientific_name IN ({scientific_name*})",
-      .con = connection
     )
   }
 
@@ -155,10 +139,6 @@ get_acoustic_detections_page <- function(
       "acoustic_project_code",
       lowercase = TRUE
     )
-    acoustic_project_code_query <- glue::glue_sql(
-      "LOWER(network_project_code) IN ({acoustic_project_code*})",
-      .con = connection
-    )
   }
 
   # Check deployment id
@@ -167,10 +147,6 @@ get_acoustic_detections_page <- function(
       deployment_id,
       list_deployment_ids(credentials),
       "deployment_id"
-    )
-    deployment_id_query <- glue::glue_sql(
-      "det.deployment_fk IN ({deployment_id*})",
-      .con = connection
     )
   }
 
@@ -181,10 +157,6 @@ get_acoustic_detections_page <- function(
       list_receiver_ids(credentials),
       "receiver_id"
     )
-    receiver_id_query <- glue::glue_sql(
-      "det.receiver IN ({receiver_id*})",
-      .con = connection
-    )
   }
 
   # Check station_name
@@ -193,10 +165,6 @@ get_acoustic_detections_page <- function(
       station_name,
       list_station_names(credentials),
       "station_name"
-    )
-    station_name_query <- glue::glue_sql(
-      "deployment_station_name IN ({station_name*})",
-      .con = connection
     )
   }
 
