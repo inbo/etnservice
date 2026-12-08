@@ -261,7 +261,7 @@ format_sql_args <- function(
 #'   `acoustic_project_code`, `acoustic_tag_id`, `animal_id`,
 #'   `animal_project_code`, `cpod_project_code`, `deployment_id`, `receiver_id`,
 #'   `scientific_name`, `station_name` and `tag_serial_number`. Entries set to
-#'   `NULL` are omitted.
+#'   `NULL` are omitted; other entries must not be empty.
 #' @param credentials A list with the username and password to connect to the
 #'   ETN database. Defaults to the `ETN_USER` and `ETN_PWD` environment
 #'   variables.
@@ -339,8 +339,12 @@ check_ids <- function(
   )
 
   args <- purrr::discard(args, is.null)
-  # Check all types before any database lookups.
+  # Check all identifiers before any database lookups.
   purrr::iwalk(args, \(value, argument) {
+    assertthat::assert_that(
+      length(value) > 0L,
+      msg = glue::glue("`{argument}` must contain at least one value.")
+    )
     allow_numeric <- isTRUE(rules[[argument]]$numeric)
     assertthat::assert_that(
       is.character(value) || (allow_numeric && is.numeric(value)),
