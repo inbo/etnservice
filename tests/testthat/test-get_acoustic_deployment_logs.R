@@ -68,6 +68,21 @@ test_that("get_acoustic_deployment_logs() returns error on missing deployment_id
   )
 })
 
+test_that("get_acoustic_deployment_logs() returns error on non logical limit", {
+  expect_error(
+    get_acoustic_deployment_logs(
+      limit = NA
+    )
+  )
+
+  expect_error(
+    get_acoustic_deployment_logs(
+      # An integer is not a boolean, you can't set a number for limit
+      limit = 100L
+    )
+  )
+})
+
 test_that("get_acoustic_deployment_logs() can filter on deployment_id", {
   expect_setequal(
     dplyr::pull(
