@@ -71,15 +71,21 @@ test_that("get_acoustic_deployment_logs() returns error on missing deployment_id
 test_that("get_acoustic_deployment_logs() returns error on non logical limit", {
   expect_error(
     get_acoustic_deployment_logs(
+      deployment_id = test_deployment_id,
       limit = NA
-    )
+    ),
+    "limit must be a single TRUE or FALSE.",
+    fixed = TRUE
   )
 
   expect_error(
     get_acoustic_deployment_logs(
+      deployment_id = test_deployment_id,
       # An integer is not a boolean, you can't set a number for limit
       limit = 100L
-    )
+    ),
+    "limit must be a single TRUE or FALSE.",
+    fixed = TRUE
   )
 })
 
