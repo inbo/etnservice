@@ -4,6 +4,7 @@
 - The internal helpers `get_val()` and `extract_temp_key()` were removed from `etnservice`, both were unused in this package and have since migrated to become internal helpers in the `etn` package. After this housekeeping, the `httr` package is no longer a dependency of `etnservice` (#198).
 - etnservice now has a new logo using a public domain image thanks to the biodiversity heritage library (DOI: https://doi.org/10.5962/bhl.title.13625) (#200).
 - `get_acoustic_deployments()` now validates `open_only`, and `get_acoustic_detections()` and `get_acoustic_deployment_logs()` now validate `limit`, as a single non-missing logical value. (#209)
+- `get_acoustic_deployment_logs()` now checks for a missing `deployment_id` before connecting to the database, so users get the "Please provide at least one `deployment_id`" error instead of a connection error (#211).
 
 # etnservice 0.7.2
 - etnservice now relies on R >= 4.2.0 due to the dependency on `odbc` and `arrow` (#179). 

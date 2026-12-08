@@ -60,7 +60,7 @@ codes. Case-insensitive.}
 
 \item{count}{Logical. If set to \code{TRUE} a data.frame is returned with a single
 column: the count of the number of records returned by the query.
-\code{page_size} is ignored.}
+\code{page_size} is ignored and \code{next_id_pk} must be \code{0}.}
 
 \item{...}{Additional arguments passed to the function. Not used. Handy if
 extra arguments are passed as a side effect of \code{do.call()}}
