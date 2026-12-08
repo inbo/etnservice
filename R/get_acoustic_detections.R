@@ -122,15 +122,28 @@ get_acoustic_detections <- function(credentials = list(
     end_date_query <- glue::glue_sql("det.datetime < {end_date}", .con = connection)
   }
 
-  # Check acoustic_tag_id
+  # Check identifiers
+  ids <- check_ids(
+    list(
+      acoustic_tag_id = acoustic_tag_id,
+      animal_project_code = animal_project_code,
+      scientific_name = scientific_name,
+      acoustic_project_code = acoustic_project_code,
+      receiver_id = receiver_id,
+      station_name = station_name
+    ),
+    credentials
+  )
+  acoustic_tag_id <- ids$acoustic_tag_id
+  animal_project_code <- ids$animal_project_code
+  scientific_name <- ids$scientific_name
+  acoustic_project_code <- ids$acoustic_project_code
+  receiver_id <- ids$receiver_id
+  station_name <- ids$station_name
+
   if (is.null(acoustic_tag_id)) {
     acoustic_tag_id_query <- "True"
   } else {
-    acoustic_tag_id <- check_value(
-      acoustic_tag_id,
-      list_acoustic_tag_ids(credentials),
-      "acoustic_tag_id"
-    )
     acoustic_tag_id_query <- glue::glue_sql(
       "det.transmitter IN ({acoustic_tag_id*})",
       .con = connection
@@ -138,77 +151,45 @@ get_acoustic_detections <- function(credentials = list(
     include_ref_tags <- TRUE
   }
 
-  # Check animal_project_code
   if (is.null(animal_project_code)) {
     animal_project_code_query <- "True"
   } else {
-    animal_project_code <- check_value(
-      animal_project_code,
-      list_animal_project_codes(credentials),
-      "animal_project_code",
-      lowercase = TRUE
-    )
     animal_project_code_query <- glue::glue_sql(
       "LOWER(animal_project_code) IN ({animal_project_code*})",
       .con = connection
     )
   }
 
-  # Check scientific_name
   if (is.null(scientific_name)) {
     scientific_name_query <- "True"
   } else {
-    scientific_name <- check_value(
-      scientific_name,
-      list_scientific_names(credentials),
-      "scientific_name"
-    )
     scientific_name_query <- glue::glue_sql(
       "animal_scientific_name IN ({scientific_name*})",
       .con = connection
     )
   }
 
-  # Check acoustic_project_code
   if (is.null(acoustic_project_code)) {
     acoustic_project_code_query <- "True"
   } else {
-    acoustic_project_code <- check_value(
-      acoustic_project_code,
-      list_acoustic_project_codes(credentials),
-      "acoustic_project_code",
-      lowercase = TRUE
-    )
     acoustic_project_code_query <- glue::glue_sql(
       "LOWER(network_project_code) IN ({acoustic_project_code*})",
       .con = connection
     )
   }
 
-  # Check receiver_id
   if (is.null(receiver_id)) {
     receiver_id_query <- "True"
   } else {
-    receiver_id <- check_value(
-      receiver_id,
-      list_receiver_ids(credentials),
-      "receiver_id"
-    )
     receiver_id_query <- glue::glue_sql(
       "det.receiver IN ({receiver_id*})",
       .con = connection
     )
   }
 
-  # Check station_name
   if (is.null(station_name)) {
     station_name_query <- "True"
   } else {
-    station_name <- check_value(
-      station_name,
-      list_station_names(credentials),
-      "station_name"
-    )
     station_name_query <- glue::glue_sql(
       "deployment_station_name IN ({station_name*})",
       .con = connection

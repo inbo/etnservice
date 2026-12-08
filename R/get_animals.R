@@ -70,25 +70,6 @@ get_animals <- function(
   # Check connection
   check_connection(connection)
 
-  # Check animal_id
-  if (!is.null(animal_id)) {
-    animal_id <- check_value(
-      animal_id,
-      list_animal_ids(credentials),
-      "animal_id"
-    )
-  }
-
-  # Check animal_project_code
-  if (!is.null(animal_project_code)) {
-    animal_project_code <- check_value(
-      animal_project_code,
-      list_animal_project_codes(credentials),
-      "animal_project_code",
-      lowercase = TRUE
-    )
-  }
-
   # Check tag_serial_number
   if (!is.null(tag_serial_number)) {
     tag_serial_number <- check_value(
@@ -98,14 +79,18 @@ get_animals <- function(
     )
   }
 
-  # Check scientific_name
-  if (!is.null(scientific_name)) {
-    scientific_name <- check_value(
-      scientific_name,
-      list_scientific_names(credentials),
-      "scientific_name"
-    )
-  }
+  # Check identifiers
+  ids <- check_ids(
+    list(
+      animal_id = animal_id,
+      animal_project_code = animal_project_code,
+      scientific_name = scientific_name
+    ),
+    credentials
+  )
+  animal_id <- ids$animal_id
+  animal_project_code <- ids$animal_project_code
+  scientific_name <- ids$scientific_name
 
   # Build query
   sql_fn_args <- format_sql_args(

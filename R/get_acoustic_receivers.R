@@ -52,14 +52,9 @@ get_acoustic_receivers <- function(
   # Check connection
   check_connection(connection)
 
-  # Check receiver_id
-  if (!is.null(receiver_id)) {
-    receiver_id <- check_value(
-      receiver_id,
-      list_receiver_ids(credentials),
-      "receiver_id"
-    )
-  }
+  # Check identifiers
+  ids <- check_ids(list(receiver_id = receiver_id), credentials)
+  receiver_id <- ids$receiver_id
 
   # Check status
   if (!is.null(status)) {

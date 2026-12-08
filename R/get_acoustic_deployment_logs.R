@@ -46,12 +46,8 @@ get_acoustic_deployment_logs <- function(credentials = list(
       class = "etn_no_dep_id_supplied"
     )
   } else {
-    # If the deployment ID is present:
-    deployment_id <- check_value(
-      deployment_id,
-      list_deployment_ids(credentials),
-      "deployment_id"
-    )
+    ids <- check_ids(list(deployment_id = deployment_id), credentials)
+    deployment_id <- ids$deployment_id
     deployment_id_query <- glue::glue_sql(
       "deployment_fk IN ({deployment_id*})",
       .con = connection

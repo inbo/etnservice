@@ -73,6 +73,10 @@ get_tags <- function(credentials = list(
     )
   }
 
+  # Check identifiers
+  ids <- check_ids(list(acoustic_tag_id = acoustic_tag_id), credentials)
+  acoustic_tag_id <- ids$acoustic_tag_id
+
   # Check tag_type
   if (!is.null(tag_type)) {
     tag_type <- check_value(
@@ -88,15 +92,6 @@ get_tags <- function(credentials = list(
       tag_subtype,
       c("animal", "built-in", "range", "sentinel"),
       "tag_subtype"
-    )
-  }
-
-  # Check acoustic_tag_id
-  if (!is.null(acoustic_tag_id)) {
-    check_value(
-      acoustic_tag_id,
-      list_acoustic_tag_ids(credentials),
-      "acoustic_tag_id"
     )
   }
 

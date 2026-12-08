@@ -103,70 +103,26 @@ get_acoustic_detections_page <- function(
     )
   }
 
-  # Check acoustic_tag_id
-  if (!is.null(acoustic_tag_id)) {
-    acoustic_tag_id <- check_value(
-      acoustic_tag_id,
-      list_acoustic_tag_ids(credentials),
-      "acoustic_tag_id"
-    )
-  }
-
-  # Check animal_project_code
-  if (!is.null(animal_project_code)) {
-    animal_project_code <- check_value(
-      animal_project_code,
-      list_animal_project_codes(credentials),
-      "animal_project_code",
-      lowercase = TRUE
-    )
-  }
-
-  # Check scientific_name
-  if (!is.null(scientific_name)) {
-    scientific_name <- check_value(
-      scientific_name,
-      list_scientific_names(credentials),
-      "scientific_name"
-    )
-  }
-
-  # Check acoustic_project_code
-  if (!is.null(acoustic_project_code)) {
-    acoustic_project_code <- check_value(
-      acoustic_project_code,
-      list_acoustic_project_codes(credentials),
-      "acoustic_project_code",
-      lowercase = TRUE
-    )
-  }
-
-  # Check deployment id
-  if (!is.null(deployment_id)) {
-    deployment_id <- check_value(
-      deployment_id,
-      list_deployment_ids(credentials),
-      "deployment_id"
-    )
-  }
-
-  # Check receiver_id
-  if (!is.null(receiver_id)) {
-    receiver_id <- check_value(
-      receiver_id,
-      list_receiver_ids(credentials),
-      "receiver_id"
-    )
-  }
-
-  # Check station_name
-  if (!is.null(station_name)) {
-    station_name <- check_value(
-      station_name,
-      list_station_names(credentials),
-      "station_name"
-    )
-  }
+  # Check identifiers
+  ids <- check_ids(
+    list(
+      acoustic_tag_id = acoustic_tag_id,
+      animal_project_code = animal_project_code,
+      scientific_name = scientific_name,
+      acoustic_project_code = acoustic_project_code,
+      deployment_id = deployment_id,
+      receiver_id = receiver_id,
+      station_name = station_name
+    ),
+    credentials
+  )
+  acoustic_tag_id <- ids$acoustic_tag_id
+  animal_project_code <- ids$animal_project_code
+  scientific_name <- ids$scientific_name
+  acoustic_project_code <- ids$acoustic_project_code
+  deployment_id <- ids$deployment_id
+  receiver_id <- ids$receiver_id
+  station_name <- ids$station_name
 
   # Check limit: page_size
   assertthat::assert_that(assertthat::is.count(page_size))
