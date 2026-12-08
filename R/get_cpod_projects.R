@@ -5,10 +5,7 @@
 #' @param credentials A list with the username and password to connect to the ETN database.
 #' @param cpod_project_code Character (vector). One or more cpod project
 #'   codes. Case-insensitive.
-#' @param include_moratorium Logical. Include projects under moratorium and
-#'   projects with an unknown moratorium status. Defaults to `TRUE`.
-#' @param include_otn Logical. Include OTN projects and projects with an unknown
-#'   source. Defaults to `TRUE`.
+#' @inheritParams get_acoustic_projects include_moratorium include_otn
 #'
 #' @return A tibble with CPOD project data, sorted by `project_code`. See
 #'   also
