@@ -264,6 +264,13 @@ format_sql_args <- function(
 #' @param credentials A list with the username and password to connect to the
 #'   ETN database. Defaults to the `ETN_USER` and `ETN_PWD` environment
 #'   variables.
+#' @param options A named list of options for individual identifiers in `args`.
+#'   Each identifier must also be present in `args`.
+#'   For `acoustic_project_code`, `animal_project_code` and `cpod_project_code`,
+#'   supply a named list containing `include_moratorium` and/or `include_otn`.
+#'   Both options must be a single non-missing logical value. Omitted options use
+#'   the corresponding `list_*()` function's defaults. Options for `NULL`
+#'   identifiers are ignored.
 #'
 #' @return A named list of validated values, or an error if an argument name or
 #'   value is invalid.
@@ -271,14 +278,18 @@ format_sql_args <- function(
 #' @noRd
 #' @examples
 #' \dontrun{
-#' check_ids(list(acoustic_project_code = "demer", deployment_id = 1437))
+#' check_ids(
+#'   list(acoustic_project_code = "demer", deployment_id = 1437),
+#'   options = list(acoustic_project_code = list(include_moratorium = FALSE))
+#' )
 #' }
 check_ids <- function(
   args,
   credentials = list(
     username = Sys.getenv("ETN_USER"),
     password = Sys.getenv("ETN_PWD")
-  )
+  ),
+  options = list()
 ) {
   # Arguments are passed to the check_value() helper.
   rules <- list(
@@ -300,42 +311,48 @@ check_ids <- function(
     tag_serial_number = list(fn = list_tag_serial_numbers, lowercase = FALSE)
   )
 
-  # Provided arguments to check must be in the right shape
-  if (
-    !is.list(args) ||
-      # At least one argument supplied
-      (length(args) > 0 &&
-        (
-          # No NA or NULL
-          is.null(names(args)) ||
-            anyNA(names(args)) ||
-            # Must be named, no duplicates
-            any(!nzchar(names(args))) ||
-            anyDuplicated(names(args)) > 0
-        ))
-  ) {
-    stop("args must be a list with unique, non-empty names.", call. = FALSE)
-  }
-  unknown <- setdiff(names(args), names(rules))
-  if (length(unknown) > 0) {
-    stop(
-      "Unsupported identifier argument(s): ",
-      paste(unknown, collapse = ", "),
-      call. = FALSE
-    )
-  }
+  project_args <- c(
+    "acoustic_project_code",
+    "animal_project_code",
+    "cpod_project_code"
+  )
+  stopifnot(
+    named_list(args),
+    all(names(args) %in% names(rules)),
+    named_list(options),
+    all(names(options) %in% project_args),
+    all(names(options) %in% names(args)),
+    purrr::every(options, \(x) {
+      named_list(x) &&
+        all(names(x) %in% c("include_moratorium", "include_otn"))
+    })
+  )
 
   args <- purrr::discard(args, is.null)
   purrr::imap(args, \(value, argument) {
     rule <- rules[[argument]]
-    # Handle exception: need to cast to character for this one.
+    # Handle exception: need to cast to character for this one. Format numbers
+    # individually to avoid scientific notation (e.g. 1e+05) and shared
+    # decimal places.
     if (argument == "tag_serial_number") {
-      value <- as.character(value)
+      if (is.numeric(value)) {
+        formatted <- purrr::map_chr(
+          value,
+          \(x) format(x, scientific = FALSE, trim = TRUE, digits = 15)
+        )
+        formatted[is.na(value)] <- NA_character_
+        value <- formatted
+      } else {
+        value <- as.character(value)
+      }
     }
     check_value(
       x = value,
-      # Pass credentials to list_* functions
-      y = rule$fn(credentials = credentials),
+      # Pass credentials and identifier-specific options to list_* functions
+      y = do.call(
+        rule$fn,
+        c(list(credentials = credentials), options[[argument]])
+      ),
       name = argument,
       lowercase = rule$lowercase
     )
