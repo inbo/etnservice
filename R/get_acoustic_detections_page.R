@@ -94,18 +94,10 @@ get_acoustic_detections_page <- function(
     )
   }
 
-  # Check tag_serial_number
-  if (!is.null(tag_serial_number)) {
-    tag_serial_number <- check_value(
-      as.character(tag_serial_number), # Cast to character
-      list_tag_serial_numbers(credentials),
-      "tag_serial_number"
-    )
-  }
-
   # Check identifiers
   ids <- check_ids(
     list(
+      tag_serial_number = tag_serial_number,
       acoustic_tag_id = acoustic_tag_id,
       animal_project_code = animal_project_code,
       scientific_name = scientific_name,
@@ -116,6 +108,7 @@ get_acoustic_detections_page <- function(
     ),
     credentials
   )
+  tag_serial_number <- ids$tag_serial_number
   acoustic_tag_id <- ids$acoustic_tag_id
   animal_project_code <- ids$animal_project_code
   scientific_name <- ids$scientific_name

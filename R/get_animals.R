@@ -70,25 +70,18 @@ get_animals <- function(
   # Check connection
   check_connection(connection)
 
-  # Check tag_serial_number
-  if (!is.null(tag_serial_number)) {
-    tag_serial_number <- check_value(
-      as.character(tag_serial_number), # Cast to character
-      list_tag_serial_numbers(credentials),
-      "tag_serial_number"
-    )
-  }
-
   # Check identifiers
   ids <- check_ids(
     list(
       animal_id = animal_id,
+      tag_serial_number = tag_serial_number,
       animal_project_code = animal_project_code,
       scientific_name = scientific_name
     ),
     credentials
   )
   animal_id <- ids$animal_id
+  tag_serial_number <- ids$tag_serial_number
   animal_project_code <- ids$animal_project_code
   scientific_name <- ids$scientific_name
 

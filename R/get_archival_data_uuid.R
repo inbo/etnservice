@@ -36,23 +36,16 @@ get_archival_data_uuid <- function(credentials = list(
   # Check connection
   check_connection(connection)
 
-  # Check tag_serial_number
-  if (!is.null(tag_serial_number)) {
-    tag_serial_number <- check_value(
-      as.character(tag_serial_number), # Cast to character
-      list_tag_serial_numbers(credentials),
-      name = "tag_serial_number"
-    )
-  }
-
   # Check identifiers
   ids <- check_ids(
     list(
+      tag_serial_number = tag_serial_number,
       animal_project_code = animal_project_code,
       animal_id = animal_id
     ),
     credentials
   )
+  tag_serial_number <- ids$tag_serial_number
   animal_project_code <- ids$animal_project_code
   animal_id <- ids$animal_id
 
