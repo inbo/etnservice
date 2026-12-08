@@ -202,6 +202,36 @@ test_that("get_acoustic_deployments() allows selecting on multiple parameters", 
   expect_gt(nrow(multiple_parameters_df), 0)
 })
 
+test_that("get_acoustic_detections() returns error on non logical open_only", {
+  expect_error(
+    get_acoustic_deployments(
+      open_only = NA
+    )
+  )
+
+  expect_error(
+    get_acoustic_deployments(
+      # An integer is not a boolean
+      open_only = 4L
+    )
+  )
+})
+
+test_that("get_acoustic_detections() returns error on non logical limit", {
+  expect_error(
+    get_acoustic_deployments(
+      limit = NA
+    )
+  )
+
+  expect_error(
+    get_acoustic_deployments(
+      # An integer is not a boolean, you can't set a number for limit
+      limit = 100L
+    )
+  )
+})
+
 test_that("get_acoustic_deployments() does not return cpod deployments", {
   # C-POD-408 is a cpod receiver
   df <- get_acoustic_deployments(credentials, receiver_id = "C-POD-408")
