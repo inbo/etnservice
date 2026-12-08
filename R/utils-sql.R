@@ -249,44 +249,97 @@ format_sql_args <- function(
     glue::glue_sql_collapse(sep = ", ")
 }
 
-# Capture the function arguments to translate into SQL
+#' Check identifier arguments against available database values
+#'
+#' Validates identifier values using their corresponding `list_*()` functions.
+#' Project codes are matched case-insensitively and returned in lowercase;
+#' tag serial numbers are converted to character. Other identifiers are matched
+#' case-sensitively.
+#'
+#' @param args A named list of identifier values. Supported names are
+#'   `acoustic_project_code`, `acoustic_tag_id`, `animal_id`,
+#'   `animal_project_code`, `cpod_project_code`, `deployment_id`, `receiver_id`,
+#'   `scientific_name`, `station_name` and `tag_serial_number`. Entries set to
+#'   `NULL` are omitted.
+#' @param credentials A list with the username and password to connect to the
+#'   ETN database. Defaults to the `ETN_USER` and `ETN_PWD` environment
+#'   variables.
+#'
+#' @return A named list of validated values, or an error if an argument name or
+#'   value is invalid.
+#' @family helper functions
+#' @noRd
+#' @examples
+#' \dontrun{
+#' check_ids(list(acoustic_project_code = "demer", deployment_id = 1437))
+#' }
 check_ids <- function(
-  args = mget(names(formals()), envir = parent.env()),
+  args,
   credentials = list(
     username = Sys.getenv("ETN_USER"),
     password = Sys.getenv("ETN_PWD")
   )
 ) {
-  # Drop arguments set to NULL, we don't need to pass these to the sql function
-  args <- purrr::compact(args)
-  # Check if the provided value for arguments is valid, and convert if necessary
-  args <-
-    purrr::imap(args, \(value, argument) {
-      # For arguments ending on code, id or name, check the value against the
-      # respective list_ function, and convert to lowercase to match against the
-      # database (this is not built into the sql functions).
-      if (
-        any(
-          stringr::str_ends(argument, stringr::fixed("code")),
-          stringr::str_ends(argument, stringr::fixed("name")),
-          stringr::str_ends(argument, stringr::fixed("id"))
-        )
-      ) {
-        check_value(
-          x = value,
-          y = do.call(
-            # Call the argument listing function by guessing the function name
-            glue::glue("list_", argument, "s"),
-            # Pass credentials to list functions
-            args = list(credentials = credentials)
-          ),
-          lowercase = TRUE
-        )
-        # For all other arguments, don't use check_value()
-      } else {
-        value
-      }
-    })
+  # Arguments are passed to the check_value() helper.
+  rules <- list(
+    acoustic_project_code = list(
+      fn = list_acoustic_project_codes,
+      lowercase = TRUE
+    ),
+    acoustic_tag_id = list(fn = list_acoustic_tag_ids, lowercase = FALSE),
+    animal_id = list(fn = list_animal_ids, lowercase = FALSE),
+    animal_project_code = list(
+      fn = list_animal_project_codes,
+      lowercase = TRUE
+    ),
+    cpod_project_code = list(fn = list_cpod_project_codes, lowercase = TRUE),
+    deployment_id = list(fn = list_deployment_ids, lowercase = FALSE),
+    receiver_id = list(fn = list_receiver_ids, lowercase = FALSE),
+    scientific_name = list(fn = list_scientific_names, lowercase = FALSE),
+    station_name = list(fn = list_station_names, lowercase = FALSE),
+    tag_serial_number = list(fn = list_tag_serial_numbers, lowercase = FALSE)
+  )
+
+  # Provided arguments to check must be in the right shape
+  if (
+    !is.list(args) ||
+      # At least one argument supplied
+      (length(args) > 0 &&
+        (
+          # No NA or NULL
+          is.null(names(args)) ||
+            anyNA(names(args)) ||
+            # Must be named, no duplicates
+            any(!nzchar(names(args))) ||
+            anyDuplicated(names(args)) > 0
+        ))
+  ) {
+    stop("args must be a list with unique, non-empty names.", call. = FALSE)
+  }
+  unknown <- setdiff(names(args), names(rules))
+  if (length(unknown) > 0) {
+    stop(
+      "Unsupported identifier argument(s): ",
+      paste(unknown, collapse = ", "),
+      call. = FALSE
+    )
+  }
+
+  args <- purrr::discard(args, is.null)
+  purrr::imap(args, \(value, argument) {
+    rule <- rules[[argument]]
+    # Handle exception: need to cast to character for this one.
+    if (argument == "tag_serial_number") {
+      value <- as.character(value)
+    }
+    check_value(
+      x = value,
+      # Pass credentials to list_* functions
+      y = rule$fn(credentials = credentials),
+      name = argument,
+      lowercase = rule$lowercase
+    )
+  })
 }
 
 # fns <-
