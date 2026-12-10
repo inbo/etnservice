@@ -375,13 +375,17 @@ test_that("get_acoustic_detections() returns error on non logical limit", {
   expect_error(
     get_acoustic_detections(
       limit = NA
-    )
+    ),
+    regexp = "limit must be a single TRUE or FALSE.",
+    fixed = TRUE
   )
 
   expect_error(
     get_acoustic_detections(
       # An integer is not a boolean, you can't set a number for limit
       limit = 100L
-    )
+    ),
+    regexp = "limit must be a single TRUE or FALSE.",
+    fixed = TRUE
   )
 })
