@@ -47,13 +47,13 @@ get_version()
 #> [1] "563a5c8c8199c890cb69976480e92bd9"
 #> 
 #> $fn_checksums$get_acoustic_deployment_logs
-#> [1] "e56f39469cac48c1a1453ea00da58df4"
+#> [1] "42839bd209716bd156dfa98a73667eca"
 #> 
 #> $fn_checksums$get_acoustic_deployments
-#> [1] "ae068e48247d1d6523397a443cef5d6e"
+#> [1] "d65515e449b1fd7cf8d3da3b129828ec"
 #> 
 #> $fn_checksums$get_acoustic_detections
-#> [1] "2e74d82ab1b8630b7acddf59c1420d0b"
+#> [1] "ca49efab73f1c4a4a09f92b99cf44e0c"
 #> 
 #> $fn_checksums$get_acoustic_detections_page
 #> [1] "53323eb967daf58f3e314fb99df1e338"

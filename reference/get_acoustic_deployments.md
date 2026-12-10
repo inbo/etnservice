@@ -41,8 +41,8 @@ get_acoustic_deployments(
 
 - open_only:
 
-  Logical. Restrict deployments to those that are currently open (i.e.
-  no end date defined). Defaults to `FALSE`.
+  A single `TRUE` or `FALSE`. Restrict deployments to those that are
+  currently open (i.e. no end date defined). Defaults to `FALSE`.
 
 ## Value
 

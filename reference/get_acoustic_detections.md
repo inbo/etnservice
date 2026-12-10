@@ -64,8 +64,8 @@ get_acoustic_detections(
 
 - limit:
 
-  Logical. Limit the number of returned records to 100 (useful for
-  testing purposes). Defaults to `FALSE`.
+  A single `TRUE` or `FALSE`. Limit the number of returned records to
+  100 (useful for testing purposes). Defaults to `FALSE`.
 
 ## Value
 

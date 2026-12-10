@@ -22,6 +22,13 @@
   the biodiversity heritage library (DOI:
   <https://doi.org/10.5962/bhl.title.13625>)
   ([\#200](https://github.com/inbo/etnservice/issues/200)).
+- [`get_acoustic_deployments()`](https://inbo.github.io/etnservice/reference/get_acoustic_deployments.md)
+  now validates `open_only`, and
+  [`get_acoustic_detections()`](https://inbo.github.io/etnservice/reference/get_acoustic_detections.md)
+  and
+  [`get_acoustic_deployment_logs()`](https://inbo.github.io/etnservice/reference/get_acoustic_deployment_logs.md)
+  now validate `limit`, as a single non-missing logical value.
+  ([\#209](https://github.com/inbo/etnservice/issues/209))
 - [`get_acoustic_deployment_logs()`](https://inbo.github.io/etnservice/reference/get_acoustic_deployment_logs.md)
   now checks for a missing `deployment_id` before connecting to the
   database, so users get the “Please provide at least one

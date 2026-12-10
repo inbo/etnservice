@@ -39,6 +39,8 @@
 <li>The internal helpers <code>get_val()</code> and <code>extract_temp_key()</code> were removed from <code>etnservice</code>, both were unused in this package and have since migrated to become internal helpers in the <code>etn</code> package. After this housekeeping, the <code>httr</code> package is no longer a dependency of <code>etnservice</code> (<a href="https://github.com/inbo/etnservice/issues/198" class="external-link">#198</a>).</li>
 <li>etnservice now has a new logo using a public domain image thanks to the biodiversity heritage library (DOI: <a href="https://doi.org/10.5962/bhl.title.13625" class="external-link uri">https://doi.org/10.5962/bhl.title.13625</a>) (<a href="https://github.com/inbo/etnservice/issues/200" class="external-link">#200</a>).</li>
 <li>
+<code><a href="../reference/get_acoustic_deployments.html">get_acoustic_deployments()</a></code> now validates <code>open_only</code>, and <code><a href="../reference/get_acoustic_detections.html">get_acoustic_detections()</a></code> and <code><a href="../reference/get_acoustic_deployment_logs.html">get_acoustic_deployment_logs()</a></code> now validate <code>limit</code>, as a single non-missing logical value. (<a href="https://github.com/inbo/etnservice/issues/209" class="external-link">#209</a>)</li>
+<li>
 <code><a href="../reference/get_acoustic_deployment_logs.html">get_acoustic_deployment_logs()</a></code> now checks for a missing <code>deployment_id</code> before connecting to the database, so users get the “Please provide at least one <code>deployment_id</code>” error instead of a connection error (<a href="https://github.com/inbo/etnservice/issues/211" class="external-link">#211</a>).</li>
 </ul></div>
     <div class="section level2">
