@@ -367,7 +367,7 @@ test_that("get_acoustic_detections() can return detections not (yet) associated 
       credentials,
       acoustic_tag_id = "A180-1702-49684"
     )),
-    0
+    0L
   )
 })
 
