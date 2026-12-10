@@ -55,7 +55,7 @@ get_acoustic_deployments <- function(
   # Check if credentials object has right shape
   check_credentials(credentials)
 
-  # Check limit
+  # Check open_only
   assertthat::assert_that(
     assertthat::is.flag(open_only) && !is.na(open_only),
     msg = "open_only must be a single TRUE or FALSE."
