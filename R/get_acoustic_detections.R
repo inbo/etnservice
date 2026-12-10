@@ -17,8 +17,8 @@
 #' @param receiver_id Character (vector). One or more receiver identifiers.
 #' @param station_name Character (vector). One or more deployment station
 #'   names.
-#' @param limit Logical. Limit the number of returned records to 100 (useful
-#'   for testing purposes). Defaults to `FALSE`.
+#' @param limit A single `TRUE` or `FALSE`. Limit the number of returned records
+#'   to 100 (useful for testing purposes). Defaults to `FALSE`.
 #'
 #' @return A tibble with acoustic detections data, sorted by `acoustic_tag_id`
 #'  and `date_time`. See also
@@ -92,6 +92,12 @@ get_acoustic_detections <- function(credentials = list(
 
   # Check if credentials object has right shape
   check_credentials(credentials)
+
+  # Check limit
+  assertthat::assert_that(
+    assertthat::is.flag(limit) && !is.na(limit),
+    msg = "limit must be a single TRUE or FALSE."
+  )
 
   # Create connection object
   connection <- connect_to_etn(credentials$username, credentials$password)
@@ -196,8 +202,6 @@ get_acoustic_detections <- function(credentials = list(
     )
   }
 
-  # Check limit
-  assertthat::assert_that(is.logical(limit), msg = "limit must be a logical: TRUE/FALSE.")
   if (limit) {
     limit_query <- glue::glue_sql("LIMIT 100", .con = connection)
   } else {

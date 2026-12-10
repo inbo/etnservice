@@ -155,6 +155,14 @@ test_that("get_acoustic_detections_page() returns only count column on count", {
   )
 })
 
+test_that("get_acoustic_detections_page() returns error on count with next_id_pk", {
+  expect_error(
+    get_acoustic_detections_page(count = TRUE, next_id_pk = 5000000),
+    "`next_id_pk` must be 0 when `count = TRUE`.",
+    fixed = TRUE
+  )
+})
+
 test_that("pagination via next_id_pk returns non-overlapping pages", {
   first_page <- get_acoustic_detections_page(
     page_size = 300,

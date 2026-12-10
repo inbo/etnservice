@@ -362,5 +362,30 @@ test_that("get_acoustic_detections() does not return detections out of date rang
 test_that("get_acoustic_detections() can return detections not (yet) associated with an animal", {
   # A180-1702-49684 (tag_serial_number = 1317386) is an "acoustic / animal" tag
   # not yet associated with an animal. It should return detections
-  expect_gt(nrow(get_acoustic_detections(credentials, acoustic_tag_id = "A180-1702-49684")), 0)
+  expect_gt(
+    nrow(get_acoustic_detections(
+      credentials,
+      acoustic_tag_id = "A180-1702-49684"
+    )),
+    0L
+  )
+})
+
+test_that("get_acoustic_detections() returns error on non logical limit", {
+  expect_error(
+    get_acoustic_detections(
+      limit = NA
+    ),
+    regexp = "limit must be a single TRUE or FALSE.",
+    fixed = TRUE
+  )
+
+  expect_error(
+    get_acoustic_detections(
+      # An integer is not a boolean, you can't set a number for limit
+      limit = 100L
+    ),
+    regexp = "limit must be a single TRUE or FALSE.",
+    fixed = TRUE
+  )
 })

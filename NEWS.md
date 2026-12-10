@@ -8,6 +8,8 @@
 - get functions: `get_acoustic_projects`, `get_animal_projects` & `get_cpod_projects` now support the `include_moratorium` and `include_otn` arguments, both defaulting to `TRUE`. This is the same behaviour as before, but is now explicitly needed due to the switch to database functions. (#177)
 - get functions now check the type of identifier arguments instead of silently coercing them. Codes, names and receiver/tag ids must be character; `animal_id`, `deployment_id` and `tag_serial_number` can be numeric or character. For example, `deployment_id = TRUE` no longer matches deployment `1`.
 - get functions now reject empty identifier vectors; use `NULL` to omit a filter.
+- `get_acoustic_deployments()` now validates `open_only`, and `get_acoustic_detections()` and `get_acoustic_deployment_logs()` now validate `limit`, as a single non-missing logical value. (#209)
+- `get_acoustic_deployment_logs()` now checks for a missing `deployment_id` before connecting to the database, so users get the "Please provide at least one `deployment_id`" error instead of a connection error (#211).
 
 # etnservice 0.7.2
 - etnservice now relies on R >= 4.2.0 due to the dependency on `odbc` and `arrow` (#179). 
