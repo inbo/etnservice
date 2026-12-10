@@ -206,14 +206,18 @@ test_that("get_acoustic_deployments() returns error on non logical open_only", {
   expect_error(
     get_acoustic_deployments(
       open_only = NA
-    )
+    ),
+    regexp = "open_only must be a single TRUE or FALSE.",
+    fixed = TRUE
   )
 
   expect_error(
     get_acoustic_deployments(
       # An integer is not a boolean
       open_only = 4L
-    )
+    ),
+    regexp = "open_only must be a single TRUE or FALSE.",
+    fixed = TRUE
   )
 })
 
