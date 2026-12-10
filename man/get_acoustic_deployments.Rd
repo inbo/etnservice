@@ -26,8 +26,8 @@ project codes. Case-insensitive.}
 \item{station_name}{Character (vector). One or more deployment station
 names.}
 
-\item{open_only}{Logical. Restrict deployments to those that are currently
-open (i.e. no end date defined). Defaults to \code{FALSE}.}
+\item{open_only}{A single \code{TRUE} or \code{FALSE}. Restrict deployments to those
+that are currently open (i.e. no end date defined). Defaults to \code{FALSE}.}
 }
 \value{
 A tibble with acoustic deployment data, sorted by

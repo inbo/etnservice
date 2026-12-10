@@ -26,6 +26,12 @@ get_acoustic_deployment_logs <- function(credentials = list(
   # Check if credentials object has right shape
   check_credentials(credentials)
 
+  # Check limit
+  assertthat::assert_that(
+    assertthat::is.flag(limit) && !is.na(limit),
+    msg = "limit must be a single TRUE or FALSE."
+  )
+  
   # Check deployment_id before connecting to the database
   if(missing(deployment_id)){
     rlang::abort(
@@ -58,9 +64,6 @@ get_acoustic_deployment_logs <- function(credentials = list(
     .con = connection
   )
 
-  # Check limit
-  assertthat::assert_that(is.logical(limit),
-                          msg = "limit must be a logical: TRUE/FALSE.")
   if (limit) {
     limit_query <- glue::glue_sql("LIMIT 100", .con = connection)
   } else {
