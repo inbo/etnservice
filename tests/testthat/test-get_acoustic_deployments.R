@@ -202,6 +202,26 @@ test_that("get_acoustic_deployments() allows selecting on multiple parameters", 
   expect_gt(nrow(multiple_parameters_df), 0)
 })
 
+test_that("get_acoustic_deployments() returns error on non logical open_only", {
+  expect_error(
+    get_acoustic_deployments(
+      open_only = NA
+    ),
+    regexp = "open_only must be a single TRUE or FALSE.",
+    fixed = TRUE
+  )
+
+  expect_error(
+    get_acoustic_deployments(
+      # An integer is not a boolean
+      open_only = 4L
+    ),
+    regexp = "open_only must be a single TRUE or FALSE.",
+    fixed = TRUE
+  )
+})
+
+
 test_that("get_acoustic_deployments() does not return cpod deployments", {
   # C-POD-408 is a cpod receiver
   df <- get_acoustic_deployments(credentials, receiver_id = "C-POD-408")

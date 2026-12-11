@@ -10,8 +10,8 @@
 #'   project codes. Case-insensitive.
 #' @param station_name Character (vector). One or more deployment station
 #'   names.
-#' @param open_only Logical. Restrict deployments to those that are currently
-#'   open (i.e. no end date defined). Defaults to `FALSE`.
+#' @param open_only A single `TRUE` or `FALSE`. Restrict deployments to those
+#'   that are currently open (i.e. no end date defined). Defaults to `FALSE`.
 #'
 #' @return A tibble with acoustic deployment data, sorted by
 #'   `acoustic_project_code`, `station_name` and `deploy_date_time`. See also
@@ -54,6 +54,12 @@ get_acoustic_deployments <- function(
 
   # Check if credentials object has right shape
   check_credentials(credentials)
+
+  # Check open_only
+  assertthat::assert_that(
+    assertthat::is.flag(open_only) && !is.na(open_only),
+    msg = "open_only must be a single TRUE or FALSE."
+  )
 
   # create connection object
   connection <-

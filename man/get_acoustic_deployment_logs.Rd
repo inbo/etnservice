@@ -16,8 +16,8 @@ get_acoustic_deployment_logs(
 
 \item{deployment_id}{Integer (vector). One or more deployment identifiers.}
 
-\item{limit}{Logical. Limit the number of returned records to 100 (useful
-for testing purposes). Defaults to \code{FALSE}.}
+\item{limit}{A single \code{TRUE} or \code{FALSE}. Limit the number of returned records
+to 100 (useful for testing purposes). Defaults to \code{FALSE}.}
 }
 \value{
 A tibble with receiver diagnostics data. The data is embedded in a
