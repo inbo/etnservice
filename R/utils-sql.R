@@ -269,17 +269,6 @@ format_sql_args <- function(
     glue::glue_sql_collapse(sep = ", ")
 }
 
-
-# get_animals <- rlang::new_function(args = args,
-#                                    body = {
-#                                      # Capture the function arguments to translate into SQL
-#                                      args <-
-#                                        mget(names(formals()), envir = environment()) |>
-#                                        # Drop arguments set to NULL, we don't need to pass these to the sql function
-#                                        purrr::compact()
-#                                      return(args)
-#                                    })
-
 db_function_args <- function(
   credentials = list(
     username = Sys.getenv("ETN_USER"),
