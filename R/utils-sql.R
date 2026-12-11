@@ -343,24 +343,25 @@ db_function_args <- function(
     dplyr::distinct()
 }
 
-#' Get the definition of a digital twin SQL function
+#' Get the definition of a digital twin database functions
 #'
-#' Looks up the `CREATE FUNCTION` statement of a function in the
-#' `digital_twin` schema of the ETN database and shows it as a message.
-#' Useful for inspecting the arguments, filters and query logic of the database
-#' functions called by etnservice.
+#' Looks up the `CREATE FUNCTION` statement of a function in the `digital_twin`
+#' schema of the ETN database and shows it as a message. Useful for inspecting
+#' the arguments, filters and query logic of the database functions called by
+#' etnservice.
 #'
 #' @param fn Character. Name of a single database function to show the
 #'   definition of. Must be one of the functions returned by
-#'   `digital_twin.get_functions()`.
+#'   `digital_twin.get_functions()`. These can be inspected with
+#'   [db_function_args()].
 #' @param credentials A list with the username and password to connect to the
 #'   ETN database. Defaults to the `ETN_USER` and `ETN_PWD` environment
 #'   variables.
 #'
 #' @return A character vector with the function definition, invisibly. If the
 #'   function name is duplicated (multiple versions with different arguments
-#'   exist), it contains one definition per version and a warning is raised.
-#'   The definitions are also shown as a message, labelled with their arguments,
+#'   exist), it contains one definition per version and a warning is raised. The
+#'   definitions are also shown as a message, labelled with their arguments,
 #'   which can be silenced with [suppressMessages()].
 #' @family helper functions
 #' @noRd
