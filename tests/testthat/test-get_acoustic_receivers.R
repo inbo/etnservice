@@ -28,7 +28,7 @@ test_that("get_acoustic_receivers() returns a tibble", {
 test_that("get_acoustic_receivers() returns unique receiver_id", {
   skip("TODO: re-enable after https://github.com/inbo/etn/issues/251")
   df <- get_acoustic_receivers(credentials)
-  expect_equal(nrow(df), nrow(df |> dplyr::distinct(receiver_id)))
+  expect_equal(nrow(df), length(unique(df$receiver_id)))
 })
 
 test_that("get_acoustic_receivers() returns the expected columns", {
