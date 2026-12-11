@@ -438,22 +438,22 @@ db_function_args <- function(
 
   # Parse to a tibble
   dplyr::tibble(
-    fn_name = fns$function_name,
-    fn_desc = fns[fns$function_name == fn_name, "description"]
+    "fn_name" = fns$function_name,
+    "fn_desc" = fns[fns$function_name == fn_name, "description"]
   ) |>
     dplyr::mutate(
       fn_desc = purrr::map(
-        fn_desc,
+        .data$fn_desc,
         ~ jsonlite::fromJSON(.x) |>
           purrr::chuck(1, "arguments")
       )
     ) |>
     tidyr::unnest_longer(
-      fn_desc,
+      dplyr::all_of("fn_desc"),
       indices_to = "argument",
       values_to = "arg_values"
     ) |>
-    tidyr::unnest_wider(arg_values) |>
+    tidyr::unnest_wider(dplyr::all_of("arg_values")) |>
     dplyr::distinct()
 }
 
