@@ -99,6 +99,11 @@ test_that("check_ids validates explicitly named identifiers", {
   )
 })
 
+test_that("check_ids accepts an empty list", {
+  # It's possible that a user would set all arguments to NULL.
+  expect_identical(check_ids(list()), list())
+})
+
 test_that("check_ids reports invalid inputs and identifiers", {
   local_mocked_bindings(
     list_receiver_ids = function(credentials) "Receiver"
