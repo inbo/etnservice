@@ -8,55 +8,84 @@ test_that("get_acoustic_detections_page() returns error for incorrect connection
     "The credentials need to contain a 'password' field."
   )
   expect_error(
-    get_acoustic_detections_page(credentials = list(unexpected_field = 4,
-                                               username = "username",
-                                               password = "not a password")),
+    get_acoustic_detections_page(
+      credentials = list(
+        unexpected_field = 4,
+        username = "username",
+        password = "not a password"
+      )
+    ),
     "The credentials object should have a length of 2."
   )
   expect_error(
-    get_acoustic_detections_page(credentials = list(username = "not a username",
-                                               password = "the wrong pwd")),
+    get_acoustic_detections_page(
+      credentials = list(
+        username = "not a username",
+        password = "the wrong pwd"
+      )
+    ),
     "Failed to connect to the database."
   )
 })
 
 test_that("get_acoustic_detections_page() returns a tibble", {
-  df <- get_acoustic_detections_page(page_size = 50)
+  df <- get_acoustic_detections_page(
+    page_size = 50,
+    animal_project_code = "2004_Gudena"
+  )
   expect_s3_class(df, "data.frame")
   expect_s3_class(df, "tbl")
 })
 
 test_that("get_acoustic_detections_page() can return a count", {
+  test_animal_project <- "2004_Gudena"
   df <-
-    get_acoustic_detections_page(animal_project_code = "2021_Gudena", count = TRUE)
+    get_acoustic_detections_page(
+      animal_project_code = test_animal_project,
+      count = TRUE
+    )
   expect_s3_class(df, "data.frame")
   expect_s3_class(df, "tbl")
   expect_named(df, "count")
   expect_identical(
     as.integer(df$count),
-    nrow(get_acoustic_detections_page(animal_project_code = "2021_Gudena"))
+    nrow(get_acoustic_detections_page(
+      animal_project_code = test_animal_project
+    ))
   )
 })
 
 test_that("get_acoustic_detections_page() starts query at next_id_pk", {
   last_detection_id <-
     max(
-      get_acoustic_detections_page(acoustic_project_code = "demer",
-                                   page_size = 5)$detection_id
-      )
+      get_acoustic_detections_page(
+        acoustic_project_code = "demer",
+        page_size = 5
+      )$detection_id
+    )
   # next_id_pk determines where the query should start, returned detection_id's
   # should always be greater.
   expect_gt(
-    min(get_acoustic_detections_page(acoustic_project_code = "demer",
-                                 page_size = 5,
-                                 next_id_pk = last_detection_id)$detection_id),
+    min(
+      get_acoustic_detections_page(
+        acoustic_project_code = "demer",
+        page_size = 5,
+        next_id_pk = last_detection_id
+      )$detection_id
+    ),
     last_detection_id
   )
 })
 
 test_that("get_acoustic_detections_page() allows setting of page_size", {
   # Length of returned df should correspond with page size
-  expect_identical(nrow(get_acoustic_detections_page(page_size = 5)), 5L)
+  expect_identical(
+    nrow(get_acoustic_detections_page(
+      page_size = 5,
+      animal_project_code = "2004_Gudena"
+    )),
+    5L
+  )
   # page_size should be a positive integer
   expect_error(
     get_acoustic_detections_page(page_size = NULL),
@@ -69,7 +98,7 @@ test_that("get_acoustic_detections_page() allows setting of page_size", {
       animal_project_code = "2011_rivierprik",
       start_date = "2012-01-10",
       end_date = "2012-01-11"
-    ) %>%
+    ) |>
     nrow()
   expect_identical(
     nrow(
@@ -85,28 +114,31 @@ test_that("get_acoustic_detections_page() allows setting of page_size", {
 })
 
 test_that("get_acoustic_detections_page() returns the expected columns", {
-  df <- get_acoustic_detections_page(page_size = 50)
+  df <- get_acoustic_detections_page(
+    page_size = 50,
+    animal_project_code = "2004_Gudena"
+  )
   expected_col_names <- c(
-    "detection_id",
-    "date_time",
-    "tag_serial_number",
-    "acoustic_tag_id",
-    "animal_project_code",
-    "animal_id",
-    "scientific_name",
     "acoustic_project_code",
-    "receiver_id",
-    "station_name",
+    "acoustic_tag_id",
+    "animal_id",
+    "animal_project_code",
+    "date_time",
     "deploy_latitude",
     "deploy_longitude",
-    "sensor_value",
+    "deployment_id",
+    "detection_id",
+    "qc_flag",
+    "receiver_id",
+    "scientific_name",
     "sensor_unit",
-    "sensor2_value",
+    "sensor_value",
     "sensor2_unit",
+    "sensor2_value",
     "signal_to_noise_ratio",
     "source_file",
-    "qc_flag",
-    "deployment_id"
+    "station_name",
+    "tag_serial_number"
   )
   expect_length(names(df), length(expected_col_names))
   expect_equal(names(df), expected_col_names)
@@ -115,9 +147,12 @@ test_that("get_acoustic_detections_page() returns the expected columns", {
 
 test_that("get_acoustic_detections_page() returns only count column on count", {
   expect_named(
-    get_acoustic_detections_page(acoustic_project_code = "2024_bovenschelde",
-                                 count = TRUE),
-    "count")
+    get_acoustic_detections_page(
+      acoustic_project_code = "2024_bovenschelde",
+      count = TRUE
+    ),
+    "count"
+  )
 })
 
 test_that("get_acoustic_detections_page() returns error on count with next_id_pk", {
@@ -129,11 +164,15 @@ test_that("get_acoustic_detections_page() returns error on count with next_id_pk
 })
 
 test_that("pagination via next_id_pk returns non-overlapping pages", {
-  first_page <- get_acoustic_detections_page(page_size = 300)
+  first_page <- get_acoustic_detections_page(
+    page_size = 300,
+    animal_project_code = "2004_Gudena"
+  )
   expect_true(nrow(first_page) > 0)
   max_id_first_page <- max(first_page$detection_id)
 
   second_page <- get_acoustic_detections_page(
+    animal_project_code = "2004_Gudena",
     page_size = 300,
     next_id_pk = max_id_first_page
   )

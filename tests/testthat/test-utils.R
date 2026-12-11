@@ -1,0 +1,11 @@
+test_that("is_named_list accepts only lists with unique, non-empty names", {
+  expect_true(is_named_list(list()))
+  expect_true(is_named_list(list(a = 1, b = NULL)))
+  expect_false(is_named_list(NULL))
+  expect_false(is_named_list(TRUE))
+  expect_false(is_named_list(c(a = 1)))
+  expect_false(is_named_list(list(1)))
+  expect_false(is_named_list(list(a = 1, 2)))
+  expect_false(is_named_list(list(a = 1, a = 2)))
+  expect_false(is_named_list(stats::setNames(list(1), NA_character_)))
+})

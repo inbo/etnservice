@@ -32,7 +32,7 @@ get_acoustic_deployment_logs <- function(credentials = list(
     msg = "limit must be a single TRUE or FALSE."
   )
   
-  # Check deployment_id before connecting to the database
+  # Check deployment_id is provided before connecting to the database
   if(missing(deployment_id)){
     rlang::abort(
       message = "Please provide at least one `deployment_id`",
@@ -53,16 +53,13 @@ get_acoustic_deployment_logs <- function(credentials = list(
   # Check connection
   check_connection(connection)
 
-  # If the deployment ID is present:
-  deployment_id <- check_value(
-    deployment_id,
-    list_deployment_ids(credentials),
-    "deployment_id"
-  )
-  deployment_id_query <- glue::glue_sql(
-    "deployment_fk IN ({deployment_id*})",
-    .con = connection
-  )
+  # We already checked the deployment_id is present:
+  ids <- check_ids(list(deployment_id = deployment_id), credentials)
+    deployment_id <- ids$deployment_id
+    deployment_id_query <- glue::glue_sql(
+      "deployment_fk IN ({deployment_id*})",
+      .con = connection
+    )
 
   if (limit) {
     limit_query <- glue::glue_sql("LIMIT 100", .con = connection)

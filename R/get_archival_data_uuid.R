@@ -36,46 +36,40 @@ get_archival_data_uuid <- function(credentials = list(
   # Check connection
   check_connection(connection)
 
-  # Check tag_serial_number
+  # Check identifiers
+  ids <- check_ids(
+    list(
+      tag_serial_number = tag_serial_number,
+      animal_project_code = animal_project_code,
+      animal_id = animal_id
+    ),
+    credentials
+  )
+  tag_serial_number <- ids$tag_serial_number
+  animal_project_code <- ids$animal_project_code
+  animal_id <- ids$animal_id
+
   if (is.null(tag_serial_number)) {
     tag_serial_number_query <- "True"
   } else {
-    tag_serial_number <- check_value(
-      as.character(tag_serial_number), # Cast to character
-      list_tag_serial_numbers(credentials),
-      name = "tag_serial_number"
-    )
     tag_serial_number_query <- glue::glue_sql(
       "af.tag_serial_number IN ({tag_serial_number*})",
       .con = connection
     )
   }
 
-  # Check animal_project_code
   if (is.null(animal_project_code)) {
     animal_project_code_query <- "True"
   } else {
-    animal_project_code <- check_value(
-      as.character(animal_project_code), # Cast to character
-      list_animal_project_codes(credentials),
-      name = "animal_project_code",
-      lowercase = TRUE
-    )
     animal_project_code_query <- glue::glue_sql(
       "LOWER(af.animal_project_code) IN ({animal_project_code*})",
       .con = connection
     )
   }
 
-  # Check animal_id
   if (is.null(animal_id)) {
     animal_id_query <- "True"
   } else {
-    animal_id <- check_value(
-      as.character(animal_id), # Cast to character
-      list_animal_ids(credentials),
-      name = "animal_id"
-    )
     animal_id_query <- glue::glue_sql(
       "af.animal_id IN ({animal_id*})",
       .con = connection

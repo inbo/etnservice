@@ -36,24 +36,26 @@
 #'   smaller. Including a column with the primary key of the next detection.
 #'
 #' @export
-get_acoustic_detections_page <- function(credentials = list(
-                                           username = Sys.getenv("ETN_USER"),
-                                           password = Sys.getenv("ETN_PWD")
-                                         ),
-                                         next_id_pk = 0,
-                                         page_size = 100000,
-                                         start_date = NULL,
-                                         end_date = NULL,
-                                         tag_serial_number = NULL,
-                                         acoustic_tag_id = NULL,
-                                         animal_project_code = NULL,
-                                         scientific_name = NULL,
-                                         acoustic_project_code = NULL,
-                                         deployment_id = NULL,
-                                         receiver_id = NULL,
-                                         station_name = NULL,
-                                         count = FALSE,
-                                         ...) {
+get_acoustic_detections_page <- function(
+  credentials = list(
+    username = Sys.getenv("ETN_USER"),
+    password = Sys.getenv("ETN_PWD")
+  ),
+  next_id_pk = 0,
+  page_size = 100000,
+  start_date = NULL,
+  end_date = NULL,
+  tag_serial_number = NULL,
+  acoustic_tag_id = NULL,
+  animal_project_code = NULL,
+  scientific_name = NULL,
+  acoustic_project_code = NULL,
+  deployment_id = NULL,
+  receiver_id = NULL,
+  station_name = NULL,
+  count = FALSE,
+  ...
+) {
   # Check if credentials object has right shape
   check_credentials(credentials)
 
@@ -71,149 +73,55 @@ get_acoustic_detections_page <- function(credentials = list(
   check_connection(connection)
 
   # Argument checks and conversion to query elements -----
+  # Check next_id_pk: positive scalar integer
+  assertthat::assert_that(assertthat::is.count(next_id_pk) || next_id_pk == 0L)
+
   # Check start_date
-  if (is.null(start_date)) {
-    start_date_query <- "True"
-  } else {
+  if (!is.null(start_date)) {
     start_date <- check_date_time(start_date, "start_date")
-    start_date_query <- glue::glue_sql("det.datetime >= {start_date}",
-                                       .con = connection)
+    start_date_query <- glue::glue_sql(
+      "det.datetime >= {start_date}",
+      .con = connection
+    )
   }
 
   # Check end_date
-  if (is.null(end_date)) {
-    end_date_query <- "True"
-  } else {
+  if (!is.null(end_date)) {
     end_date <- check_date_time(end_date, "end_date")
-    end_date_query <- glue::glue_sql("det.datetime < {end_date}",
-                                     .con = connection)
-  }
-
-  # Check tag_serial_number
-  if (is.null(tag_serial_number)) {
-    tag_serial_number_query <- "True"
-  } else {
-    tag_serial_number <- check_value(
-      as.character(tag_serial_number), # Cast to character
-      list_tag_serial_numbers(credentials),
-      "tag_serial_number"
-    )
-    tag_serial_number_query <- glue::glue_sql(
-      "det.tag_serial_number IN ({tag_serial_number*})",
+    end_date_query <- glue::glue_sql(
+      "det.datetime < {end_date}",
       .con = connection
     )
   }
 
-  # Check acoustic_tag_id
-  if (is.null(acoustic_tag_id)) {
-    acoustic_tag_id_query <- "True"
-  } else {
-    acoustic_tag_id <- check_value(
-      acoustic_tag_id,
-      list_acoustic_tag_ids(credentials),
-      "acoustic_tag_id"
-    )
-    acoustic_tag_id_query <- glue::glue_sql(
-      "det.transmitter IN ({acoustic_tag_id*})",
-      .con = connection
-    )
-  }
-
-  # Check animal_project_code
-  if (is.null(animal_project_code)) {
-    animal_project_code_query <- "True"
-  } else {
-    animal_project_code <- check_value(
-      animal_project_code,
-      list_animal_project_codes(credentials),
-      "animal_project_code",
-      lowercase = TRUE
-    )
-    animal_project_code_query <- glue::glue_sql(
-      "LOWER(animal_project_code) IN ({animal_project_code*})",
-      .con = connection
-    )
-  }
-
-  # Check scientific_name
-  if (is.null(scientific_name)) {
-    scientific_name_query <- "True"
-  } else {
-    scientific_name <- check_value(
-      scientific_name,
-      list_scientific_names(credentials),
-      "scientific_name"
-    )
-    scientific_name_query <- glue::glue_sql(
-      "animal_scientific_name IN ({scientific_name*})",
-      .con = connection
-    )
-  }
-
-  # Check acoustic_project_code
-  if (is.null(acoustic_project_code)) {
-    acoustic_project_code_query <- "True"
-  } else {
-    acoustic_project_code <- check_value(
-      acoustic_project_code,
-      list_acoustic_project_codes(credentials),
-      "acoustic_project_code",
-      lowercase = TRUE
-    )
-    acoustic_project_code_query <- glue::glue_sql(
-      "LOWER(network_project_code) IN ({acoustic_project_code*})",
-      .con = connection
-    )
-  }
-
-  # Check deployment id
-  if (is.null(deployment_id)) {
-    deployment_id_query <- "True"
-  } else {
-    deployment_id <- check_value(
-      deployment_id,
-      list_deployment_ids(credentials),
-      "deployment_id"
-    )
-    deployment_id_query <- glue::glue_sql(
-      "det.deployment_fk IN ({deployment_id*})",
-      .con = connection
-    )
-  }
-
-  # Check receiver_id
-  if (is.null(receiver_id)) {
-    receiver_id_query <- "True"
-  } else {
-    receiver_id <- check_value(
-      receiver_id,
-      list_receiver_ids(credentials),
-      "receiver_id"
-    )
-    receiver_id_query <- glue::glue_sql(
-      "det.receiver IN ({receiver_id*})",
-      .con = connection
-    )
-  }
-
-  # Check station_name
-  if (is.null(station_name)) {
-    station_name_query <- "True"
-  } else {
-    station_name <- check_value(
-      station_name,
-      list_station_names(credentials),
-      "station_name"
-    )
-    station_name_query <- glue::glue_sql(
-      "deployment_station_name IN ({station_name*})",
-      .con = connection
-    )
-  }
+  # Check identifiers
+  ids <- check_ids(
+    list(
+      tag_serial_number = tag_serial_number,
+      acoustic_tag_id = acoustic_tag_id,
+      animal_project_code = animal_project_code,
+      scientific_name = scientific_name,
+      acoustic_project_code = acoustic_project_code,
+      deployment_id = deployment_id,
+      receiver_id = receiver_id,
+      station_name = station_name
+    ),
+    credentials
+  )
+  tag_serial_number <- ids$tag_serial_number
+  acoustic_tag_id <- ids$acoustic_tag_id
+  animal_project_code <- ids$animal_project_code
+  scientific_name <- ids$scientific_name
+  acoustic_project_code <- ids$acoustic_project_code
+  deployment_id <- ids$deployment_id
+  receiver_id <- ids$receiver_id
+  station_name <- ids$station_name
 
   # Check limit: page_size
   assertthat::assert_that(assertthat::is.count(page_size))
   assertthat::assert_that(assertthat::is.flag(count))
+  ## When counting, we need to start from the first record, or the count will
+  ## not be accurate.
   assertthat::assert_that(
     assertthat::is.number(next_id_pk),
     msg = "`next_id_pk` must be a single number."
@@ -224,11 +132,7 @@ get_acoustic_detections_page <- function(credentials = list(
     msg = "`next_id_pk` must be 0 when `count = TRUE`."
   )
   if (count) {
-    limit_query <- glue::glue_sql("LIMIT ALL", .con = connection)
-  } else {
-    limit_query <- glue::glue_sql("LIMIT ",
-                                  format(page_size, scientific = FALSE),
-                                  .con = connection)
+    rlang::is_missing(next_id_pk)
   }
 
   # Query creation and execution -----
@@ -242,31 +146,39 @@ get_acoustic_detections_page <- function(credentials = list(
   if (!is.null(animal_project_code) || !is.null(scientific_name)) {
     # If either animal_project_code or scientific_name are provided, use the
     # animal view
-    view_to_query <- "acoustic.detections_animal"
+    db_fn_to_use <- "get_detections_animal"
   } else {
-    view_to_query <- "acoustic.detections_network"
+    db_fn_to_use <- "get_detections_network"
   }
 
   ## Build query -----
+  # Build query
+  sql_fn_args <- format_sql_args(
+    fn = db_fn_to_use,
+    # Avoid scientific notation, use DBI so we can page beyond id_pk over the
+    # integer limit
+    next_id_pk = DBI::SQL(format(next_id_pk, scientific = FALSE)),
+    # If we are counting, can't set a LIMIT or we'll only count up to the limit.
+    # Na_integer_ should evaluate to NULL which is no limit, if we pass NULL,
+    # the argument will get filtered out by format_sql_args().
+    limit_query = if (count) NA_integer_ else as.integer(page_size),
+    start_date = start_date,
+    end_date = end_date,
+    tag_serial_number = tag_serial_number,
+    acoustic_tag_id = acoustic_tag_id,
+    animal_project_code = animal_project_code,
+    scientific_name = scientific_name,
+    acoustic_project_code = acoustic_project_code,
+    deployment_id = deployment_id,
+    receiver_id = receiver_id,
+    station_name = station_name,
+    credentials = credentials
+  )
+
   query <- glue::glue_sql(
     "SELECT",
     ifelse(count, " COUNT(*)", " *"),
-    " FROM ", view_to_query, " AS det",
-    "
-    WHERE
-      {start_date_query}
-      AND {end_date_query}
-      AND {tag_serial_number_query}
-      AND {acoustic_tag_id_query}
-      AND {animal_project_code_query}
-      AND {scientific_name_query}
-      AND {acoustic_project_code_query}
-      AND {deployment_id_query}
-      AND {receiver_id_query}
-      AND {station_name_query}
-      AND det.detection_id_pk > {next_id_pk}
-    {limit_query}
-    ",
+    " FROM digital_twin.{DBI::SQL(db_fn_to_use)}({DBI::SQL(sql_fn_args)})",
     .con = connection
   )
 
@@ -275,34 +187,6 @@ get_acoustic_detections_page <- function(credentials = list(
 
   # Close connection -----
   DBI::dbDisconnect(connection)
-
-  # Apply mapping -----
-  if (!count) {
-    # No need to apply mapping if we're only returning the number of records
-    returned_page <- returned_page %>%
-      dplyr::transmute(
-        detection_id = .data$detection_id_pk,
-        date_time = .data$datetime,
-        .data$tag_serial_number,
-        acoustic_tag_id = .data$transmitter,
-        .data$animal_project_code,
-        animal_id = .data$animal_id_pk,
-        scientific_name = .data$animal_scientific_name,
-        acoustic_project_code = .data$network_project_code,
-        receiver_id = .data$receiver,
-        station_name = .data$deployment_station_name,
-        deploy_latitude = .data$deployment_latitude,
-        deploy_longitude = .data$deployment_longitude,
-        .data$sensor_value,
-        .data$sensor_unit,
-        .data$sensor2_value,
-        .data$sensor2_unit,
-        .data$signal_to_noise_ratio,
-        source_file = .data$file,
-        .data$qc_flag,
-        deployment_id = .data$deployment_fk
-      )
-  }
 
   # Return query result (mapped or not)
   return(dplyr::as_tibble(returned_page))

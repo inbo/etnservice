@@ -47,6 +47,25 @@ check_value <- function(x, y, name = "value", lowercase = FALSE) {
   return(x)
 }
 
+#' Check if an object is a named list
+#'
+#' @param x Object to test.
+#' @return `TRUE` if `x` is a list that is empty or has unique, non-missing,
+#'   non-empty names for all elements; otherwise `FALSE`.
+#' @family helper functions
+#' @noRd
+is_named_list <- function(x) {
+  if (!is.list(x)) {
+    return(FALSE)
+  }
+  if (length(x) == 0L) {
+    return(TRUE)
+  }
+  nms <- names(x)
+  # Check that names are not NULL or NA, not empty strings and unique
+  !is.null(nms) && !anyNA(nms) && all(nzchar(nms)) && !anyDuplicated(nms)
+}
+
 #' Check if the string input can be converted to a date
 #'
 #' Returns `FALSE`` or the cleaned character version of the date

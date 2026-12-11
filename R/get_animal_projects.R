@@ -5,6 +5,7 @@
 #' @param credentials A list with the username and password to connect to the ETN database.
 #' @param animal_project_code Character (vector). One or more animal project
 #'   codes. Case-insensitive.
+#' @inheritParams get_acoustic_projects include_moratorium include_otn
 #'
 #' @return A tibble with animal project data, sorted by `project_code`. See
 #'   also
@@ -28,55 +29,54 @@ get_animal_projects <- function(credentials = list(
                                   username = Sys.getenv("ETN_USER"),
                                   password = Sys.getenv("ETN_PWD")
                                 ),
-                                animal_project_code = NULL) {
-
+                                animal_project_code = NULL,
+                                include_moratorium = TRUE,
+                                include_otn = TRUE) {
   # Check if credentials object has right shape
   check_credentials(credentials)
+  assertthat::assert_that(
+    assertthat::is.flag(include_moratorium),
+    !is.na(include_moratorium),
+    assertthat::is.flag(include_otn),
+    !is.na(include_otn)
+  )
 
   # Create connection object
   connection <- connect_to_etn(credentials$username, credentials$password)
-  
+
   # Ensure the connection is closed when the function exits, even when it fails.
   withr::defer(
     if (DBI::dbIsValid(connection)) {
       DBI::dbDisconnect(connection)
     }
   )
-  
+
   # Check connection
   check_connection(connection)
 
-  # Check animal_project_code
-  if (is.null(animal_project_code)) {
-    animal_project_code_query <- "True"
-  } else {
-    animal_project_code <- check_value(
-      animal_project_code,
-      list_animal_project_codes(credentials),
-      "animal_project_code",
-      lowercase = TRUE
-    )
-    animal_project_code_query <- glue::glue_sql(
-      "LOWER(project.project_code) IN ({animal_project_code*})",
-      .con = connection
-    )
-  }
-
-  project_sql <- glue::glue_sql(
-    readr::read_file(system.file("sql", "project.sql", package = "etnservice")),
-    .con = connection
+  # Check identifiers
+  ids <- check_ids(
+    list(animal_project_code = animal_project_code),
+    credentials,
+    include_moratorium = include_moratorium,
+    include_otn = include_otn
   )
+  animal_project_code <- ids$animal_project_code
 
   # Build query
-  query <- glue::glue_sql("
-    SELECT
-      project.*
-    FROM
-      ({project_sql}) AS project
-    WHERE
-      project_type = 'animal'
-      AND {animal_project_code_query}
-    ", .con = connection)
+  sql_fn_args <- format_sql_args(
+    fn = "get_projects",
+    acoustic_project_code = animal_project_code,
+    project_type = "animal",
+    moratorium = include_moratorium,
+    include_otn = include_otn,
+    credentials = credentials
+  )
+
+  query <- glue::glue_sql(
+    "SELECT * FROM digital_twin.get_projects({DBI::SQL(sql_fn_args)})",
+    .con = connection
+  )
   projects <- DBI::dbGetQuery(connection, query)
 
   # Close connection
@@ -84,7 +84,7 @@ get_animal_projects <- function(credentials = list(
 
   # Sort data
   projects <-
-    projects %>%
+    projects |>
     dplyr::arrange(.data$project_code)
 
   dplyr::as_tibble(projects)
