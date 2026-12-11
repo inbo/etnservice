@@ -59,11 +59,29 @@ test_that("check_ids rejects empty identifier vectors before lookups", {
 
 test_that("check_ids validates explicitly named identifiers", {
   local_mocked_bindings(
-    list_acoustic_project_codes = function(credentials, include_moratorium, include_otn) "Project",
+    list_acoustic_project_codes = function(
+      credentials,
+      include_moratorium,
+      include_otn
+    ) {
+      "Project"
+    },
     list_acoustic_tag_ids = function(credentials) "Tag",
     list_animal_ids = function(credentials) 12L,
-    list_animal_project_codes = function(credentials, include_moratorium, include_otn) "Animal",
-    list_cpod_project_codes = function(credentials, include_moratorium, include_otn) "Cpod",
+    list_animal_project_codes = function(
+      credentials,
+      include_moratorium,
+      include_otn
+    ) {
+      "Animal"
+    },
+    list_cpod_project_codes = function(
+      credentials,
+      include_moratorium,
+      include_otn
+    ) {
+      "Cpod"
+    },
     list_deployment_ids = function(credentials) 34L,
     list_receiver_ids = function(credentials) "Receiver",
     list_scientific_names = function(credentials) "Species",
