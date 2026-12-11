@@ -331,8 +331,14 @@ check_ids <- function(
   )
   stopifnot(
     is_named_list(args),
-    all(names(args) %in% names(rules)),
-    is_named_list(options),
+    all(names(args) %in% names(rules))
+  )
+  if (!is_named_list(options)) {
+    rlang::abort(
+      "`options` must be a list with unique, non-empty names."
+    )
+  }
+  stopifnot(
     all(names(options) %in% project_args),
     all(names(options) %in% names(args)),
     purrr::every(options, \(x) {
