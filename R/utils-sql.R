@@ -1,126 +1,89 @@
 #' Get project data from the digital twin SQL function
 #'
 #'
-#' @param acoustic_project_code Character vector of acoustic project codes to
-#'   filter on. Defaults to `NULL` (no filter).
-#' @param project_type Character vector of project types to filter on. Defaults
-#'   to `NULL` (no filter).
-#' @param moratorium Logical vector to filter on the moratorium flag. Defaults
-#'   to `NULL` (no filter).
-#' @param include_otn Logical vector to filter on whether projects are included
-#'   in OTN. Defaults to `NULL` (no filter).
+#' @param project_code Character vector of project codes to filter on.
+#' @param project_type One of `"acoustic"` (the default), `"animal"`,
+#'   `"archival"` or `"cpod"`.
+#' @param moratorium,include_otn Single logical inclusion flags, defaulting to
+#'   `TRUE`. Explicit `NULL` uses `FALSE`, the current database default.
+#' @param credentials A list containing the ETN username and password.
 #'
 #' @return A tibble with project data, sorted by `project_code`.
 #' @family helper functions
 #' @noRd
 #' @examples
-#' sql_get_projects(acoustic_project_code = "demer")
-#' sql_get_projects(acoustic_project_code = "Winde_Tjeukemeer", moratorium = TRUE)
+#' sql_get_projects(project_code = "demer", project_type = "acoustic")
+#' sql_get_projects(project_type = "animal", moratorium = TRUE)
 sql_get_projects <- function(
-  acoustic_project_code = NULL,
-  project_type = NULL,
-  moratorium = NULL,
-  include_otn = NULL,
+  project_code = NULL,
+  project_type = c("acoustic", "animal", "archival", "cpod"),
+  moratorium = TRUE,
+  include_otn = TRUE,
   credentials = list(
     username = Sys.getenv("ETN_USER"),
     password = Sys.getenv("ETN_PWD")
   )
 ) {
-  # Check if credentials object has right shape
   check_credentials(credentials)
+  # Set default behaviour for missing moratorium and include_otn values
+  if (is.null(moratorium)) {
+    moratorium <- FALSE
+  }
+  if (is.null(include_otn)) {
+    include_otn <- FALSE
+  }
 
-  # Create connection object
+  # Check moratorium and otn_arguments
+  assertthat::assert_that(
+    assertthat::is.flag(moratorium),
+    !is.na(moratorium),
+    assertthat::is.flag(include_otn),
+    !is.na(include_otn)
+  )
+
+  # Check project_type and find corresponding project_code argument for
+  # check_ids
+  project_type <- rlang::arg_match(project_type)
+  project_code_args <- c(
+    acoustic = "acoustic_project_code",
+    animal = "animal_project_code",
+    archival = "archival_project_code",
+    cpod = "cpod_project_code"
+  )
+
+  # Check project code with check_ids helper
+  if (!is.null(project_code)) {
+    code_arg <- unname(project_code_args[[project_type]])
+    ids <- check_ids(
+      purrr::set_names(list(project_code), code_arg),
+      credentials = credentials,
+      include_moratorium = moratorium,
+      include_otn = include_otn
+    )
+    project_code <- ids[[code_arg]]
+  }
+
+  # Create connection
   connection <- connect_to_etn(credentials$username, credentials$password)
 
-  # Ensure the connection is closed when the function exits, even when it fails.
   withr::defer(
     if (DBI::dbIsValid(connection)) {
       DBI::dbDisconnect(connection)
     }
   )
 
-  # Get function description: arguments and expected data types
-  fns <-
-    DBI::dbGetQuery(
-      connection,
-      glue::glue_sql(
-        "SELECT * FROM digital_twin.{DBI::SQL('get_functions')}()",
-        .con = connection
-      )
-    )
+  check_connection(connection)
 
-  # Capture the function arguments to translate into SQL
-  args <-
-    mget(names(formals()), envir = environment()) |>
-    # Drop arguments set to NULL, we don't need to pass these to the sql function
-    purrr::compact()
+  # Build query
+  sql_fn_args <- format_sql_args(
+    fn = "get_projects",
+    acoustic_project_code = project_code,
+    project_type = project_type,
+    moratorium = moratorium,
+    include_otn = include_otn,
+    credentials = credentials
+  )
 
-  # Check if the provided value for arguments is valid, and convert if necessary
-  args <-
-    purrr::imap(args, \(value, argument) {
-      # For arguments ending on code, id or name, check the value against the
-      # respective list_ function, and convert to lowercase to match against the
-      # database (this is not built into the sql functions).
-      if (
-        any(
-          stringr::str_ends(argument, stringr::fixed("code")),
-          stringr::str_ends(argument, stringr::fixed("name")),
-          stringr::str_ends(argument, stringr::fixed("id"))
-        )
-      ) {
-        check_value(
-          x = value,
-          y = do.call(
-            # Call the argument listing function by guessing the function name
-            glue::glue("list_", argument, "s"),
-            # No arguments needed for list functions
-            args = list()
-          ),
-          lowercase = TRUE
-        )
-        # For all other arguments, don't use check_value()
-      } else {
-        value
-      }
-    })
-
-  # Build query via sql function,
-  sql_fn_args <-
-    purrr::imap(
-      # Drop function name
-      args,
-      \(value, argument) {
-        pg_class <-
-          fns[fns$function_name == "get_projects", "description"] |>
-          jsonlite::fromJSON() |>
-          purrr::chuck(1, "arguments") |>
-          purrr::chuck(argument, "argument_type")
-        pg_array <- glue::glue_sql(
-          "ARRAY[{value*}]",
-          # Stop DBI from converting logicals into integers
-          value = as.character(value),
-          # Avoid the class being wrapped in ticks by glue
-          # Look up the postgress class via the result of digital_twin.get_functions()
-          pg_class = fns[fns$function_name == "get_projects", "description"] |>
-            jsonlite::fromJSON() |>
-            purrr::chuck(1, "arguments") |>
-            purrr::chuck(argument, "argument_type"),
-          .con = connection
-        )
-        glue::glue(
-          "p_{argument} => {pg_value}::{DBI::SQL(pg_class)}",
-          pg_value = ifelse(
-            test = pg_class == "boolean",
-            # Convert R logical to SQL boolean
-            yes = as.integer(value),
-            no = pg_array
-          )
-        )
-      }
-    ) |>
-    glue::glue_sql_collapse(sep = ", ")
-
-  # Place query via sql function
   query <-
     glue::glue_sql(
       "SELECT * FROM digital_twin.get_projects({DBI::SQL(sql_fn_args)})",
@@ -128,8 +91,11 @@ sql_get_projects <- function(
     )
   projects <-
     DBI::dbGetQuery(conn = connection, statement = query)
-  # Return projects data.frame
-  projects
+
+  # Clean up the database return, sort it and return as tibble
+  projects |>
+    dplyr::arrange(.data$project_code) |>
+    dplyr::as_tibble()
 }
 
 #' Format arguments for a digital twin SQL function
