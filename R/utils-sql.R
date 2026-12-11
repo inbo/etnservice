@@ -20,8 +20,25 @@ sql_get_projects <- function(
   acoustic_project_code = NULL,
   project_type = NULL,
   moratorium = NULL,
-  include_otn = NULL
+  include_otn = NULL,
+  credentials = list(
+    username = Sys.getenv("ETN_USER"),
+    password = Sys.getenv("ETN_PWD")
+  )
 ) {
+  # Check if credentials object has right shape
+  check_credentials(credentials)
+
+  # Create connection object
+  connection <- connect_to_etn(credentials$username, credentials$password)
+
+  # Ensure the connection is closed when the function exits, even when it fails.
+  withr::defer(
+    if (DBI::dbIsValid(connection)) {
+      DBI::dbDisconnect(connection)
+    }
+  )
+
   # Get function description: arguments and expected data types
   fns <-
     DBI::dbGetQuery(
@@ -437,7 +454,7 @@ db_function_args <- function(
   # Parse to a tibble
   dplyr::tibble(
     "fn_name" = fns$function_name,
-    "fn_desc" = fns[fns$function_name == fn_name, "description"]
+    "fn_desc" = fns[fns$function_name == .data$fn_name, "description"]
   ) |>
     dplyr::mutate(
       fn_desc = purrr::map(
