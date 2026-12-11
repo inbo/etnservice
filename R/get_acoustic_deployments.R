@@ -99,8 +99,8 @@ get_acoustic_deployments <- function(
     receiver_ids = receiver_id,
     acoustic_project_codes = acoustic_project_code,
     station_names = station_name,
-    # This function returns acoustic deployments only, value from docs via
-    # db_function_args()
+    # This function returns acoustic deployments only, as declared in
+    # db_function_args
     deployment_type = "acoustic_telemetry",
     credentials = credentials
   )

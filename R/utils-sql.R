@@ -185,7 +185,7 @@ format_sql_args <- function(
   )
 
   # Check if requested function is a database function
-  if (!any(fn %in% db_function_args(credentials = credentials)$fn_name)) {
+  if (!any(fn %in% db_function_args$fn_name)) {
     stop(
       glue::glue("{fn} is not a recognized etnservice function."),
       call. = FALSE
@@ -198,7 +198,7 @@ format_sql_args <- function(
     purrr::discard(is.null)
 
   fn_args <- dplyr::filter(
-    db_function_args(credentials = credentials),
+    db_function_args,
     .data$fn_name == fn,
     .data$argument %in% names(args)
   )
@@ -285,14 +285,14 @@ format_sql_args <- function(
 #' @noRd
 #' @examples
 #' \dontrun{
-#' db_function_args(
+#' get_db_functions(
 #'   credentials = list(
 #'     username = Sys.getenv("ETN_USER"),
 #'     password = Sys.getenv("ETN_PWD")
 #'   )
 #' )
 #' }
-db_function_args <- function(
+get_db_functions <- function(
   credentials = list(
     username = Sys.getenv("ETN_USER"),
     password = Sys.getenv("ETN_PWD")
@@ -353,7 +353,7 @@ db_function_args <- function(
 #' @param fn Character. Name of a single database function to show the
 #'   definition of. Must be one of the functions returned by
 #'   `digital_twin.get_functions()`. These can be inspected with
-#'   [db_function_args()].
+#'   [get_db_functions()].
 #' @param credentials A list with the username and password to connect to the
 #'   ETN database. Defaults to the `ETN_USER` and `ETN_PWD` environment
 #'   variables.
@@ -367,7 +367,7 @@ db_function_args <- function(
 #' @noRd
 #' @examples
 #' \dontrun{
-#' db_function_definition(
+#' get_db_function_definition(
 #'   fn = "get_detections_network",
 #'   credentials = list(
 #'     username = Sys.getenv("ETN_USER"),
@@ -375,7 +375,7 @@ db_function_args <- function(
 #'   )
 #' )
 #' }
-db_function_definition <- function(
+get_db_function_definition <- function(
   fn,
   credentials = list(
     username = Sys.getenv("ETN_USER"),
@@ -388,7 +388,7 @@ db_function_definition <- function(
   # Check that the queried function exists.
   rlang::arg_match0(
     fn,
-    values = unique(db_function_args(credentials = credentials)$fn_name)
+    values = unique(db_function_args$fn_name)
   )
 
   # Create connection object
