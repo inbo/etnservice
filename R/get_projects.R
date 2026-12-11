@@ -1,17 +1,39 @@
-#' Get project data from the digital twin database function
+#' Get project data
 #'
+#' Get data for a project type, with options to filter results.
 #'
-#' @param project_code Character vector of project codes to filter on.
-#' @param project_type One of `"acoustic"` (the default), `"animal"`,
-#'   `"archival"` or `"cpod"`.
-#' @param moratorium,include_otn Single logical inclusion flags, defaulting to
-#'   `TRUE`. Explicit `NULL` uses `FALSE`, the current database default.
-#' @param credentials A list containing the ETN username and password.
+#' @param project_code Character (vector). One or more project codes.
+#'   Case-insensitive. Defaults to `NULL` (return all projects for a type).
+#' @param project_type Character. One of `"acoustic"`, `"animal"`, `"archival"`
+#'   or `"cpod"`. Defaults to `"acoustic"`.
+#' @param moratorium Logical. Include projects under moratorium. Defaults to `TRUE`.
+#' @param include_otn Logical. Include OTN projects. Defaults to `TRUE`.
+#' @param credentials A list with the username and password to connect to the
+#'   ETN database. Defaults to the `ETN_USER` and `ETN_PWD` environment variables.
+#'
+#' @details Explicit `NULL` for `moratorium` or `include_otn` is treated as
+#'   `FALSE`.
 #'
 #' @return A tibble with project data, sorted by `project_code`.
+#'
 #' @examples
-#' sql_get_projects(project_code = "demer", project_type = "acoustic")
-#' sql_get_projects(project_type = "animal", moratorium = TRUE)
+#' \dontrun{
+#' # Set credentials
+#' credentials <- list(
+#'   username = Sys.getenv("ETN_USER"),
+#'   password = Sys.getenv("ETN_PWD")
+#' )
+#'
+#' # Get all animal projects
+#' etnservice:::sql_get_projects(project_type = "animal", credentials = credentials)
+#'
+#' # Get a specific acoustic project
+#' etnservice:::sql_get_projects(
+#'   project_code = "demer",
+#'   project_type = "acoustic",
+#'   credentials = credentials
+#' )
+#' }
 sql_get_projects <- function(
   project_code = NULL,
   project_type = c("acoustic", "animal", "archival", "cpod"),
