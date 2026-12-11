@@ -159,23 +159,53 @@ test_that("check_ids reports invalid inputs and identifiers", {
   )
 })
 
-test_that("check_ids rejects project codes excluded by their options", {
+test_that("check_ids passes project flags to project lookups only", {
   local_mocked_bindings(
     list_acoustic_project_codes = function(
       credentials,
       include_moratorium = TRUE,
       include_otn = TRUE
     ) {
-      if (include_moratorium && include_otn) "all" else "filtered"
+      c(
+        if (include_moratorium) {
+          "moratorium_project_code"
+        },
+        if (include_otn) {
+          "otn_project_code"
+        }
+      )
+    },
+    list_receiver_ids = function(credentials) {
+      "receiver_id"
     }
   )
 
+  expected_values <- list(
+    acoustic_project_code = c("moratorium_project_code", "otn_project_code"),
+    receiver_id = "receiver_id"
+  )
+  expect_identical(check_ids(expected_values), expected_values)
+
   expect_error(
     check_ids(
-      list(acoustic_project_code = "all"),
+      list(
+        receiver_id = "receiver_id",
+        acoustic_project_code = "moratorium_project_code"
+      ),
       include_moratorium = FALSE
     ),
-    "Can't find acoustic_project_code `all` in: filtered",
+    "Can't find acoustic_project_code `moratorium_project_code` in: otn_project_code",
+    fixed = TRUE
+  )
+  expect_error(
+    check_ids(
+      list(
+        receiver_id = "receiver_id",
+        acoustic_project_code = "otn_project_code"
+      ),
+      include_otn = FALSE
+    ),
+    "Can't find acoustic_project_code `otn_project_code` in: moratorium_project_code",
     fixed = TRUE
   )
 })
