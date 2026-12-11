@@ -58,12 +58,8 @@ get_animal_projects <- function(credentials = list(
   ids <- check_ids(
     list(animal_project_code = animal_project_code),
     credentials,
-    options = list(
-      animal_project_code = list(
-        include_moratorium = include_moratorium,
-        include_otn = include_otn
-      )
-    )
+    include_moratorium = include_moratorium,
+    include_otn = include_otn
   )
   animal_project_code <- ids$animal_project_code
 

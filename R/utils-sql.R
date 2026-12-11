@@ -268,13 +268,9 @@ format_sql_args <- function(
 #' @param credentials A list with the username and password to connect to the
 #'   ETN database. Defaults to the `ETN_USER` and `ETN_PWD` environment
 #'   variables.
-#' @param options A named list of options for individual identifiers in `args`.
-#'   Each identifier must also be present in `args`.
-#'   For `acoustic_project_code`, `animal_project_code` and `cpod_project_code`,
-#'   supply a named list containing `include_moratorium` and/or `include_otn`.
-#'   Both options must be a single non-missing logical value. Omitted options use
-#'   the corresponding `list_*()` function's defaults. Options for `NULL`
-#'   identifiers are ignored.
+#' @param include_moratorium,include_otn Flags passed to project-code lookup
+#'   functions. Both default to `TRUE` and must be single non-missing logical
+#'   values. They are ignored when no project code is supplied.
 #'
 #' @return A named list of validated values, or an error if an argument name or
 #'   value is invalid.
@@ -284,7 +280,7 @@ format_sql_args <- function(
 #' \dontrun{
 #' check_ids(
 #'   list(acoustic_project_code = "demer", deployment_id = 1437),
-#'   options = list(acoustic_project_code = list(include_moratorium = FALSE))
+#'   include_moratorium = FALSE
 #' )
 #' }
 check_ids <- function(
@@ -293,7 +289,8 @@ check_ids <- function(
     username = Sys.getenv("ETN_USER"),
     password = Sys.getenv("ETN_PWD")
   ),
-  options = list()
+  include_moratorium = TRUE,
+  include_otn = TRUE
 ) {
   # Arguments are passed to the check_value() helper. Identifiers with
   # `numeric = TRUE` also accept numbers, all others must be character.
@@ -333,40 +330,6 @@ check_ids <- function(
     is_named_list(args),
     all(names(args) %in% names(rules))
   )
-  if (!is_named_list(options)) {
-    rlang::abort(
-      "`options` must be a list with unique, non-empty names."
-    )
-  }
-  invalid_projects <- setdiff(names(options), project_args)
-  if (length(invalid_projects) > 0L) {
-    rlang::abort(sprintf(
-      "`options` contains unsupported identifiers: %s. Supported identifiers: %s.",
-      glue::glue_collapse(invalid_projects, sep = ", ", last = " & "),
-      glue::glue_collapse(project_args, sep = ", ", last = " & ")
-    ))
-  }
-  stopifnot(all(names(options) %in% names(args)))
-  allowed_options <- c("include_moratorium", "include_otn")
-  for (identifier in names(options)) {
-    identifier_options <- options[[identifier]]
-    if (!is_named_list(identifier_options)) {
-      rlang::abort(sprintf(
-        "Options for `%s` must be a list with unique, non-empty names.",
-        identifier
-      ))
-    }
-    invalid_options <- setdiff(names(identifier_options), allowed_options)
-    if (length(invalid_options) > 0L) {
-      rlang::abort(sprintf(
-        "Options for `%s` contain unsupported names: %s. Supported names: %s.",
-        identifier,
-        glue::glue_collapse(invalid_options, sep = ", ", last = " & "),
-        glue::glue_collapse(allowed_options, sep = ", ", last = " & ")
-      ))
-    }
-  }
-
   args <- purrr::discard(args, is.null)
   # Check all identifiers before any database lookups.
   purrr::iwalk(args, \(value, argument) {
@@ -379,7 +342,11 @@ check_ids <- function(
       is.character(value) || (allow_numeric && is.numeric(value)),
       msg = glue::glue(
         "`{argument}` must be a {type} vector, not {class(value)[1]}.",
-        type = if (allow_numeric) "numeric or character" else "character"
+        type = if (allow_numeric) {
+          "numeric or character"
+        } else {
+          "character"
+        }
       )
     )
   })
@@ -396,13 +363,18 @@ check_ids <- function(
       formatted[is.na(value)] <- NA_character_
       value <- formatted
     }
+    available <- if (argument %in% project_args) {
+      rule$fn(
+        credentials = credentials,
+        include_moratorium = include_moratorium,
+        include_otn = include_otn
+      )
+    } else {
+      rule$fn(credentials = credentials)
+    }
     check_value(
       x = value,
-      # Pass credentials and identifier-specific options to list_* functions
-      y = do.call(
-        rule$fn,
-        c(list(credentials = credentials), options[[argument]])
-      ),
+      y = available,
       name = argument,
       lowercase = rule$lowercase
     )

@@ -58,12 +58,8 @@ get_cpod_projects <- function(credentials = list(
   ids <- check_ids(
     list(cpod_project_code = cpod_project_code),
     credentials,
-    options = list(
-      cpod_project_code = list(
-        include_moratorium = include_moratorium,
-        include_otn = include_otn
-      )
-    )
+    include_moratorium = include_moratorium,
+    include_otn = include_otn
   )
   cpod_project_code <- ids$cpod_project_code
 

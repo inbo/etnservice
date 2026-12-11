@@ -62,12 +62,8 @@ get_acoustic_projects <- function(credentials = list(
   ids <- check_ids(
     list(acoustic_project_code = acoustic_project_code),
     credentials,
-    options = list(
-      acoustic_project_code = list(
-        include_moratorium = include_moratorium,
-        include_otn = include_otn
-      )
-    )
+    include_moratorium = include_moratorium,
+    include_otn = include_otn
   )
   acoustic_project_code <- ids$acoustic_project_code
 
