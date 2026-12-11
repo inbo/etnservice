@@ -269,19 +269,7 @@ format_sql_args <- function(
     glue::glue_sql_collapse(sep = ", ")
 }
 
-# fns <-
-#   DBI::dbGetQuery(connection,
-#                   glue::glue_sql("SELECT * FROM digital_twin.{DBI::SQL('get_functions')}()",
-#                                  .con = connection
-#                   ))
-# args <- fns[fns$function_name == "get_animals", "description"] |>
-#   jsonlite::fromJSON() |>
-#   purrr::chuck(1, "arguments") |>
-#   names() |>
-#   unique() |>
-#   purrr::set_names() |>
-#   purrr::map(~NULL)
-#
+
 # get_animals <- rlang::new_function(args = args,
 #                                    body = {
 #                                      # Capture the function arguments to translate into SQL
