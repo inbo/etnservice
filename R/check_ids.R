@@ -8,9 +8,9 @@
 #'
 #' @param args A named list of identifier values. Supported names are
 #'   `acoustic_project_code`, `acoustic_tag_id`, `animal_id`,
-#'   `animal_project_code`, `cpod_project_code`, `deployment_id`, `receiver_id`,
-#'   `scientific_name`, `station_name` and `tag_serial_number`. Entries set to
-#'   `NULL` are omitted; other entries must not be empty.
+#'   `animal_project_code`, `archival_project_code`, `cpod_project_code`,
+#'   `deployment_id`, `receiver_id`, `scientific_name`, `station_name` and
+#'   `tag_serial_number`. Entries set to `NULL` are omitted.
 #' @param credentials A list with the username and password to connect to the
 #'   ETN database. Defaults to the `ETN_USER` and `ETN_PWD` environment
 #'   variables.
@@ -51,6 +51,10 @@ check_ids <- function(
       fn = list_animal_project_codes,
       lowercase = TRUE
     ),
+    archival_project_code = list(
+      fn = list_archival_project_codes,
+      lowercase = TRUE
+    ),
     cpod_project_code = list(fn = list_cpod_project_codes, lowercase = TRUE),
     deployment_id = list(
       fn = list_deployment_ids,
@@ -70,6 +74,7 @@ check_ids <- function(
   project_args <- c(
     "acoustic_project_code",
     "animal_project_code",
+    "archival_project_code",
     "cpod_project_code"
   )
   stopifnot(
