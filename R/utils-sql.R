@@ -1,4 +1,4 @@
-#' Get project data from the digital twin SQL function
+#' Get project data from the digital twin database function
 #'
 #'
 #' @param project_code Character vector of project codes to filter on.
