@@ -338,14 +338,34 @@ check_ids <- function(
       "`options` must be a list with unique, non-empty names."
     )
   }
-  stopifnot(
-    all(names(options) %in% project_args),
-    all(names(options) %in% names(args)),
-    purrr::every(options, \(x) {
-      is_named_list(x) &&
-        all(names(x) %in% c("include_moratorium", "include_otn"))
-    })
-  )
+  invalid_projects <- setdiff(names(options), project_args)
+  if (length(invalid_projects) > 0L) {
+    rlang::abort(sprintf(
+      "`options` contains unsupported identifiers: %s. Supported identifiers: %s.",
+      glue::glue_collapse(invalid_projects, sep = ", ", last = " & "),
+      glue::glue_collapse(project_args, sep = ", ", last = " & ")
+    ))
+  }
+  stopifnot(all(names(options) %in% names(args)))
+  allowed_options <- c("include_moratorium", "include_otn")
+  for (identifier in names(options)) {
+    identifier_options <- options[[identifier]]
+    if (!is_named_list(identifier_options)) {
+      rlang::abort(sprintf(
+        "Options for `%s` must be a list with unique, non-empty names.",
+        identifier
+      ))
+    }
+    invalid_options <- setdiff(names(identifier_options), allowed_options)
+    if (length(invalid_options) > 0L) {
+      rlang::abort(sprintf(
+        "Options for `%s` contain unsupported names: %s. Supported names: %s.",
+        identifier,
+        glue::glue_collapse(invalid_options, sep = ", ", last = " & "),
+        glue::glue_collapse(allowed_options, sep = ", ", last = " & ")
+      ))
+    }
+  }
 
   args <- purrr::discard(args, is.null)
   # Check all identifiers before any database lookups.
