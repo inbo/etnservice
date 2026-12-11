@@ -353,7 +353,7 @@ get_db_functions <- function(
 #' @param fn Character. Name of a single database function to show the
 #'   definition of. Must be one of the functions returned by
 #'   `digital_twin.get_functions()`. These can be inspected with
-#'   [get_db_functions()].
+#'   get_db_functions()`.
 #' @param credentials A list with the username and password to connect to the
 #'   ETN database. Defaults to the `ETN_USER` and `ETN_PWD` environment
 #'   variables.
