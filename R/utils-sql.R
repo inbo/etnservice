@@ -269,6 +269,29 @@ format_sql_args <- function(
     glue::glue_sql_collapse(sep = ", ")
 }
 
+#' List arguments for digital twin SQL functions
+#'
+#' Retrieves the argument metadata declared for functions in the
+#' `digital_twin` schema of the ETN database.
+#'
+#' @param credentials A list with the username and password to connect to the
+#'   ETN database. Defaults to the `ETN_USER` and `ETN_PWD` environment
+#'   variables.
+#'
+#' @return A tibble with one row per function argument, including the function
+#'   name (`fn_name`), argument name (`argument`), PostgreSQL type
+#'   (`argument_type`) and declared default (`agument_default`).
+#' @family helper functions
+#' @noRd
+#' @examples
+#' \dontrun{
+#' db_function_args(
+#'   credentials = list(
+#'     username = Sys.getenv("ETN_USER"),
+#'     password = Sys.getenv("ETN_PWD")
+#'   )
+#' )
+#' }
 db_function_args <- function(
   credentials = list(
     username = Sys.getenv("ETN_USER"),
