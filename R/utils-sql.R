@@ -216,8 +216,11 @@ format_sql_args <- function(
             if (!type_is_array) {
               type_suffix <- stringr::str_extract(default, "^.*?\\[\\]")
               if (is.na(type_suffix)) {
-                cli::cli_abort(
-                  "Cannot determine the array type from default: {default}."
+                rlang::abort(
+                  sprintf(
+                    "Cannot determine the array type from default: %s.",
+                    default
+                  )
                 )
               }
               type <- paste(type, type_suffix)
