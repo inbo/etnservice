@@ -54,7 +54,7 @@ check_value <- function(x, y, name = "value", lowercase = FALSE) {
 #'   non-empty names for all elements; otherwise `FALSE`.
 #' @family helper functions
 #' @noRd
-named_list <- function(x) {
+is_named_list <- function(x) {
   if (!is.list(x)) {
     return(FALSE)
   }

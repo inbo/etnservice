@@ -330,13 +330,13 @@ check_ids <- function(
     "cpod_project_code"
   )
   stopifnot(
-    named_list(args),
+    is_named_list(args),
     all(names(args) %in% names(rules)),
-    named_list(options),
+    is_named_list(options),
     all(names(options) %in% project_args),
     all(names(options) %in% names(args)),
     purrr::every(options, \(x) {
-      named_list(x) &&
+      is_named_list(x) &&
         all(names(x) %in% c("include_moratorium", "include_otn"))
     })
   )
