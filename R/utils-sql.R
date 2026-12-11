@@ -343,7 +343,7 @@ db_function_args <- function(
 #' @noRd
 #' @examples
 #' \dontrun{
-#' db_fn_definition(
+#' db_function_definition(
 #'   fn = "get_detections_network",
 #'   credentials = list(
 #'     username = Sys.getenv("ETN_USER"),
@@ -351,7 +351,7 @@ db_function_args <- function(
 #'   )
 #' )
 #' }
-db_fn_definition <- function(
+db_function_definition <- function(
   fn,
   credentials = list(
     username = Sys.getenv("ETN_USER"),
