@@ -57,6 +57,48 @@ test_that("check_ids rejects empty identifier vectors before lookups", {
   )
 })
 
+test_that("check_ids validates explicitly named identifiers", {
+  local_mocked_bindings(
+    list_acoustic_project_codes = function(credentials, include_moratorium, include_otn) "Project",
+    list_acoustic_tag_ids = function(credentials) "Tag",
+    list_animal_ids = function(credentials) 12L,
+    list_animal_project_codes = function(credentials, include_moratorium, include_otn) "Animal",
+    list_cpod_project_codes = function(credentials, include_moratorium, include_otn) "Cpod",
+    list_deployment_ids = function(credentials) 34L,
+    list_receiver_ids = function(credentials) "Receiver",
+    list_scientific_names = function(credentials) "Species",
+    list_station_names = function(credentials) "Station",
+    list_tag_serial_numbers = function(credentials) "56"
+  )
+
+  expect_identical(
+    check_ids(list(
+      acoustic_project_code = "PROJECT",
+      acoustic_tag_id = "Tag",
+      animal_id = 12L,
+      animal_project_code = "ANIMAL",
+      cpod_project_code = "CPOD",
+      deployment_id = 34L,
+      receiver_id = "Receiver",
+      scientific_name = "Species",
+      station_name = "Station",
+      tag_serial_number = 56
+    )),
+    list(
+      acoustic_project_code = "project",
+      acoustic_tag_id = "Tag",
+      animal_id = 12L,
+      animal_project_code = "animal",
+      cpod_project_code = "cpod",
+      deployment_id = 34L,
+      receiver_id = "Receiver",
+      scientific_name = "Species",
+      station_name = "Station",
+      tag_serial_number = "56"
+    )
+  )
+})
+
 test_that("check_ids reports invalid inputs and identifiers", {
   local_mocked_bindings(
     list_receiver_ids = function(credentials) "Receiver"
