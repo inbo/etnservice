@@ -5,11 +5,14 @@
 #' @param project_code Character (vector). One or more project codes.
 #'   Case-insensitive. Defaults to `NULL` (return all projects for a type).
 #' @param project_type Character. One of `"acoustic"`, `"animal"`, `"archival"`
-#'   or `"cpod"`. Defaults to `"acoustic"`.
-#' @param moratorium Logical. Include projects under moratorium. Defaults to `TRUE`.
+#'   or `"cpod"`. Defaults to `"all"`. If set to `"all"` projects of any
+#'   type will be returned.
+#' @param moratorium Logical. Include projects under moratorium. Defaults to
+#'   `TRUE`.
 #' @param include_otn Logical. Include OTN projects. Defaults to `TRUE`.
 #' @param credentials A list with the username and password to connect to the
-#'   ETN database. Defaults to the `ETN_USER` and `ETN_PWD` environment variables.
+#'   ETN database. Defaults to the `ETN_USER` and `ETN_PWD` environment
+#'   variables.
 #'
 #' @details Explicit `NULL` for `moratorium` or `include_otn` is treated as
 #'   `FALSE`.
@@ -25,18 +28,18 @@
 #' )
 #'
 #' # Get all animal projects
-#' etnservice:::sql_get_projects(project_type = "animal", credentials = credentials)
+#' etnservice:::get_projects(project_type = "animal", credentials = credentials)
 #'
 #' # Get a specific acoustic project
-#' etnservice:::sql_get_projects(
+#' etnservice:::get_projects(
 #'   project_code = "demer",
 #'   project_type = "acoustic",
 #'   credentials = credentials
 #' )
 #' }
-sql_get_projects <- function(
+get_projects <- function(
   project_code = NULL,
-  project_type = c("acoustic", "animal", "archival", "cpod"),
+  project_type = c("all", "acoustic", "animal", "archival", "cpod"),
   moratorium = TRUE,
   include_otn = TRUE,
   credentials = list(
@@ -64,6 +67,15 @@ sql_get_projects <- function(
   # Check project_type and find corresponding project_code argument for
   # check_ids
   project_type <- rlang::arg_match(project_type)
+  ## if project_type is set to "all", no
+  if (project_type == "all" & is.null(project_code)) {
+    project_type <- NULL
+  } else if (project_type == "all" & !is.null(project_code)) {
+    rlang::abort(
+      "Please provide a `project_type` when providing a `project_code`",
+      class = "etn_project_code_without_type"
+    )
+  }
   project_code_args <- c(
     acoustic = "acoustic_project_code",
     animal = "animal_project_code",
