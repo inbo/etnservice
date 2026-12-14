@@ -4,7 +4,9 @@
 #'
 #' @param credentials A list with the username and password to connect to the ETN database.
 #' @param receiver_id Character (vector). One or more receiver identifiers.
-#' @param status Character. One or more statuses, e.g. `available` or `broken`.
+#' @param status Character. One or more statuses, the allowed values are:
+#'   `"active"`, `"available"`, `"broken"`, `"inactive"`, `"lost"` and
+#'   `"returned"`.
 #'
 #' @return A tibble with acoustic receiver data, sorted by `receiver_id`. See
 #'   also
