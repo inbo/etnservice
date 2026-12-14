@@ -19,6 +19,8 @@
 #'
 #' @return A tibble with project data, sorted by `project_code`.
 #'
+#' @export
+#'
 #' @examples
 #' \dontrun{
 #' # Set credentials
