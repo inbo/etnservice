@@ -15,7 +15,7 @@
 #'   variables.
 #'
 #' @details Explicit `NULL` for `moratorium` or `include_otn` is treated as
-#'   `FALSE`.
+#'   `TRUE`. By default as much data is returned as possible.
 #'
 #' @return A tibble with project data, sorted by `project_code`.
 #'

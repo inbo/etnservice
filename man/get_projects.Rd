@@ -37,7 +37,7 @@ Get data for a project type, with options to filter results.
 }
 \details{
 Explicit \code{NULL} for \code{moratorium} or \code{include_otn} is treated as
-\code{FALSE}.
+\code{TRUE}. By default as much data is returned as possible.
 }
 \examples{
 \dontrun{
