@@ -2,17 +2,18 @@
 #'
 #' Get data for acoustic receivers, with options to filter results.
 #'
-#' @param credentials A list with the username and password to connect to the ETN database.
+#' @param credentials A list with the username and password to connect to the
+#'   ETN database.
 #' @param receiver_id Character (vector). One or more receiver identifiers.
 #' @param status Character. One or more statuses, the allowed values are:
 #'   `"active"`, `"available"`, `"broken"`, `"inactive"`, `"lost"` and
 #'   `"returned"`.
 #'
 #' @return A tibble with acoustic receiver data, sorted by `receiver_id`. See
-#'   also
-#'   [field definitions](https://inbo.github.io/etn/articles/etn_fields.html).
-#'   Values for `owner_organization` will only be visible if you are member of
-#'   the group.
+#'   also [field
+#'   definitions](https://inbo.github.io/etn/articles/etn_fields.html). Values
+#'   for `owner_organization` will only be visible if you are member of the
+#'   group.
 #'
 #' @export
 #'
