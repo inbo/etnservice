@@ -11,18 +11,20 @@ get_acoustic_receivers(
 )
 }
 \arguments{
-\item{credentials}{A list with the username and password to connect to the ETN database.}
+\item{credentials}{A list with the username and password to connect to the
+ETN database.}
 
 \item{receiver_id}{Character (vector). One or more receiver identifiers.}
 
-\item{status}{Character. One or more statuses, e.g. \code{available} or \code{broken}.}
+\item{status}{Character. One or more statuses, the allowed values are:
+\code{"active"}, \code{"available"}, \code{"broken"}, \code{"inactive"}, \code{"lost"} and
+\code{"returned"}.}
 }
 \value{
 A tibble with acoustic receiver data, sorted by \code{receiver_id}. See
-also
-\href{https://inbo.github.io/etn/articles/etn_fields.html}{field definitions}.
-Values for \code{owner_organization} will only be visible if you are member of
-the group.
+also \href{https://inbo.github.io/etn/articles/etn_fields.html}{field definitions}. Values
+for \code{owner_organization} will only be visible if you are member of the
+group.
 }
 \description{
 Get data for acoustic receivers, with options to filter results.
