@@ -71,7 +71,24 @@ test_that("get_projects() can return tibble with all project types at once", {
 })
 
 test_that("get_projects() returns the expected columns", {
-  # For every project type, and when project_type is not provided
+  expected_col_names <- c(
+    "project_id",
+    "project_code",
+    "project_type",
+    "telemetry_type",
+    "project_name",
+    "start_date",
+    "end_date",
+    "latitude",
+    "longitude",
+    "moratorium",
+    "imis_dataset_id"
+  )
+
+  expect_named(
+    get_projects(credentials = credentials),
+    expected_col_names
+  )
 })
 
 test_that("get_projects() is not case sensitive", {})
