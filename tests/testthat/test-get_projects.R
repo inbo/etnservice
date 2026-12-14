@@ -458,12 +458,12 @@ test_that("get_projects() can filter on OTN projects", {
 
 test_that("get_projects() accepts NULL as a FALSE stand in for moratorium and include_otn", {
   expect_identical(
-    get_projects(credentials = credentials, moratorium = FALSE),
+    get_projects(credentials = credentials, moratorium = TRUE),
     get_projects(credentials = credentials, moratorium = NULL)
   )
 
   expect_identical(
-    get_projects(credentials = credentials, include_otn = FALSE),
+    get_projects(credentials = credentials, include_otn = TRUE),
     get_projects(credentials = credentials, include_otn = NULL)
   )
 })

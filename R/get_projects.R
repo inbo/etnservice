@@ -52,10 +52,10 @@ get_projects <- function(
   check_credentials(credentials)
   # Set default behaviour for missing moratorium and include_otn values
   if (is.null(moratorium)) {
-    moratorium <- FALSE
+    moratorium <- TRUE
   }
   if (is.null(include_otn)) {
-    include_otn <- FALSE
+    include_otn <- TRUE
   }
 
   # Check moratorium and otn_arguments
