@@ -43,7 +43,31 @@ test_that("get_projects() returns error for unsupported project_type", {
 
 
 test_that("get_projects() can return tibble with all project types at once", {
-  # This tibble should have a column that identifies every row as a specific project_type
+  # No project_type provided
+  df <- get_projects(credentials = credentials)
+  expect_setequal(df$project_type, c("acoustic", "cpod", "animal", "archival"))
+
+  # Explicitly ask for all project_types
+  all_df <- get_projects(project_type = "all", credentials = credentials)
+  expect_identical(all_df, df)
+
+  # Each row has the corresponding project type
+  expect_identical(
+    dplyr::filter(df, .data$project_type == "acoustic"),
+    get_projects(project_type = "acoustic", credentials = credentials)
+  )
+  expect_identical(
+    dplyr::filter(df, .data$project_type == "cpod"),
+    get_projects(project_type = "cpod", credentials = credentials)
+  )
+  expect_identical(
+    dplyr::filter(df, .data$project_type == "animal"),
+    get_projects(project_type = "animal", credentials = credentials)
+  )
+  expect_identical(
+    dplyr::filter(df, .data$project_type == "archival"),
+    get_projects(project_type = "archival", credentials = credentials)
+  )
 })
 
 test_that("get_projects() returns the expected columns", {
