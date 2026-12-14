@@ -11,6 +11,7 @@
 - get functions now reject empty identifier vectors; use `NULL` to omit a filter.
 - `get_acoustic_deployments()` now validates `open_only`, and `get_acoustic_detections()` and `get_acoustic_deployment_logs()` now validate `limit`, as a single non-missing logical value. (#209)
 - `get_acoustic_deployment_logs()` now checks for a missing `deployment_id` before connecting to the database, so users get the "Please provide at least one `deployment_id`" error instead of a connection error (#211).
+- `get_acoustic_receivers()` now allows the value `"all"` for the `status` argument as an alternative way to retreive all receivers regardless of status (besides passing `NULL`).
 
 # etnservice 0.7.2
 - etnservice now relies on R >= 4.2.0 due to the dependency on `odbc` and `arrow` (#179). 

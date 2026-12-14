@@ -2,15 +2,18 @@
 #'
 #' Get data for acoustic receivers, with options to filter results.
 #'
-#' @param credentials A list with the username and password to connect to the ETN database.
+#' @param credentials A list with the username and password to connect to the
+#'   ETN database.
 #' @param receiver_id Character (vector). One or more receiver identifiers.
-#' @param status Character. One or more statuses, e.g. `available` or `broken`.
+#' @param status Character. One or more statuses, the allowed values are
+#'   `active`, `available`, `broken`, `inactive`, `lost`, `returned` and `all`
+#'   which will return all possible receivers regardless of status.
 #'
 #' @return A tibble with acoustic receiver data, sorted by `receiver_id`. See
-#'   also
-#'   [field definitions](https://inbo.github.io/etn/articles/etn_fields.html).
-#'   Values for `owner_organization` will only be visible if you are member of
-#'   the group.
+#'   also [field
+#'   definitions](https://inbo.github.io/etn/articles/etn_fields.html). Values
+#'   for `owner_organization` will only be visible if you are member of the
+#'   group.
 #'
 #' @export
 #'
@@ -35,7 +38,15 @@ get_acoustic_receivers <- function(
     password = Sys.getenv("ETN_PWD")
   ),
   receiver_id = NULL,
-  status = NULL
+  status = c(
+    "all",
+    "active",
+    "available",
+    "broken",
+    "inactive",
+    "lost",
+    "returned"
+  )
 ) {
   # Check if credentials object has right shape
   check_credentials(credentials)
@@ -56,17 +67,13 @@ get_acoustic_receivers <- function(
   ids <- check_ids(list(receiver_id = receiver_id), credentials)
   receiver_id <- ids$receiver_id
 
-  # Check status
-  if (!is.null(status)) {
-    valid_status <- c(
-      "active",
-      "available",
-      "broken",
-      "inactive",
-      "lost",
-      "returned"
-    )
-    status <- check_value(status, valid_status, "status")
+  #Check status # Replace NULL with "all" and then handle all as NULL so we can
+  #still use rlang::arg_match() and keep those as synonyms for no status filter
+  rlang::arg_match(status %||% "all", multiple = TRUE)
+  status <- if ("all" %in% status) {
+    NULL
+  } else {
+    status
   }
 
   # Build query
