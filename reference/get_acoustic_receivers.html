@@ -50,7 +50,8 @@
 
 
 <dl><dt id="arg-credentials">credentials<a class="anchor" aria-label="anchor" href="#arg-credentials"></a></dt>
-<dd><p>A list with the username and password to connect to the ETN database.</p></dd>
+<dd><p>A list with the username and password to connect to the
+ETN database.</p></dd>
 
 
 <dt id="arg-receiver-id">receiver_id<a class="anchor" aria-label="anchor" href="#arg-receiver-id"></a></dt>
@@ -58,16 +59,17 @@
 
 
 <dt id="arg-status">status<a class="anchor" aria-label="anchor" href="#arg-status"></a></dt>
-<dd><p>Character. One or more statuses, e.g. <code>available</code> or <code>broken</code>.</p></dd>
+<dd><p>Character. One or more statuses, the allowed values are:
+<code>"active"</code>, <code>"available"</code>, <code>"broken"</code>, <code>"inactive"</code>, <code>"lost"</code> and
+<code>"returned"</code>.</p></dd>
 
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A tibble with acoustic receiver data, sorted by <code>receiver_id</code>. See
-also
-<a href="https://inbo.github.io/etn/articles/etn_fields.html" class="external-link">field definitions</a>.
-Values for <code>owner_organization</code> will only be visible if you are member of
-the group.</p>
+also <a href="https://inbo.github.io/etn/articles/etn_fields.html" class="external-link">field definitions</a>. Values
+for <code>owner_organization</code> will only be visible if you are member of the
+group.</p>
     </div>
 
     <div class="section level2">

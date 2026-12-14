@@ -24,7 +24,8 @@ get_acoustic_receivers(
 
 - status:
 
-  Character. One or more statuses, e.g. `available` or `broken`.
+  Character. One or more statuses, the allowed values are: `"active"`,
+  `"available"`, `"broken"`, `"inactive"`, `"lost"` and `"returned"`.
 
 ## Value
 
