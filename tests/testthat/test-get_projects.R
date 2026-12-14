@@ -30,6 +30,16 @@ test_that("get_projects() returns a tibble for every project_type", {
   expect_s3_class(df, "tbl")
 })
 
+test_that("get_projects() returns error for unsupported project_type", {
+  expect_error(
+    get_projects(
+      project_type = "not a project type!",
+      credentials = credentials
+    ),
+    regexp = "`project_type` must be one of",
+    fixed = TRUE
+  )
+})
 
 
 test_that("get_projects() can return tibble with all project types at once", {
